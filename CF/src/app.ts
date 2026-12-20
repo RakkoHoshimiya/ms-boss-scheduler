@@ -353,6 +353,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return json(await listRuns(env));
   }
   if (method === 'GET' && p[0] === 'runs' && p.length === 2) {
+    await maybeResetStatus(env);
     const run = await getRun(env, parseId(p[1], '车次 ID'));
     if (!run) throw notFound(`车次不存在：${p[1]}`);
     return json(run);
@@ -369,6 +370,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return json(boss);
   }
   if (method === 'GET' && p[0] === 'bosses' && p[2] === 'runs' && p.length === 3) {
+    await maybeResetStatus(env);
     const bossId = parseId(p[1], 'BOSS ID');
     const runs = await listRuns(env);
     return json(runs.filter((r) => Number(r.bossId) === bossId));

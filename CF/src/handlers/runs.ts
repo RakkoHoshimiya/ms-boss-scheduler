@@ -58,6 +58,13 @@ async function nextSlotNo(env: Env, runId: number): Promise<number> {
   return Number(row?.m ?? 0) + 1;
 }
 
+function parseSlot(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) throw badRequest('座位号至少为 1');
+  return n;
+}
+
 interface CharacterInfo {
   id: number;
   player_id: number;
@@ -158,9 +165,8 @@ export async function updateRun(env: Env, id: number, body: Record<string, unkno
   const runIndex = body.runIndex == null ? null : Number(body.runIndex);
   if (runIndex != null && (!Number.isInteger(runIndex) || runIndex < 1)) throw badRequest('车次序号至少为 1');
   const status = body.status == null ? null : parseRunStatus(body.status);
-  const note = body.note === undefined ? null : (body.note == null ? null : String(body.note));
+  const note = body.note === undefined ? run.note : (body.note == null ? null : String(body.note));
   const now = nowIso();
-  const ids = trip.map((r) => r.id);
   const statements: D1PreparedStatement[] = [];
   if (runIndex != null) {
     for (const target of trip) {
@@ -287,7 +293,7 @@ export async function addMember(env: Env, runId: number, body: Record<string, un
     if (Number(count?.c ?? 0) >= Number(target.capacity)) {
       throw badRequest(`「${target.boss_name}」这趟车已满 ${target.capacity} 人，请先移除成员或调整该 BOSS 的人数上限`);
     }
-    const slot = body.slotNo == null ? await nextSlotNo(env, target.id) : Number(body.slotNo);
+    const slot = parseSlot(body.slotNo) ?? await nextSlotNo(env, target.id);
     statements.push(env.DB.prepare(
       `INSERT INTO run_member (created_at, updated_at, note, role, slot_no, status, character_id, run_id)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -301,10 +307,10 @@ export async function updateMember(env: Env, memberId: number, body: Record<stri
   const member = await env.DB.prepare('SELECT * FROM run_member WHERE id = ?').bind(memberId)
     .first<{ id: number; run_id: number; slot_no: number; role: string; status: string; note: string | null }>();
   if (!member) throw notFound(`席位不存在：${memberId}`);
-  const slot = body.slotNo == null ? Number(member.slot_no) : Number(body.slotNo);
+  const slot = parseSlot(body.slotNo) ?? Number(member.slot_no);
   const role = body.role == null ? member.role : parseMemberRole(body.role);
   const status = body.status == null ? member.status : parseMemberStatus(body.status);
-  const note = body.note === undefined ? null : (body.note == null ? null : String(body.note));
+  const note = body.note === undefined ? member.note : (body.note == null ? null : String(body.note));
   await env.DB.prepare(
     'UPDATE run_member SET slot_no = ?, role = ?, status = ?, note = ?, updated_at = ? WHERE id = ?',
   ).bind(slot, role, status, note, nowIso(), memberId).run();
@@ -347,8 +353,17 @@ export async function moveMember(env: Env, runId: number, memberId: number, body
   const character = await characterInfo(env, member.character_id);
   if (!character) throw notFound(`角色不存在：${member.character_id}`);
   const combo = Boolean(source.combo_key && source.combo_key === target.combo_key);
+  if ((source.combo_key && !combo) || (target.combo_key && !combo)) {
+    throw badRequest('融合车成员不能单独挪到其它车次；请整组调车，或先解除融合车标记');
+  }
   const sourceTrip = combo ? await tripOfRun(env, source) : [source];
   const targetTrip = combo ? await tripOfRun(env, target) : [target];
+  if (combo) {
+    const targetBosses = new Set(targetTrip.map((t) => t.boss_id));
+    if (sourceTrip.some((s) => !targetBosses.has(s.boss_id))) {
+      throw badRequest('目标融合车车次不完整，无法整组调车，请先补齐或修复这趟融合车');
+    }
+  }
   const now = nowIso();
   const statements: D1PreparedStatement[] = [];
   for (const src of sourceTrip) {
@@ -363,7 +378,7 @@ export async function moveMember(env: Env, runId: number, memberId: number, body
     if (Number(count?.c ?? 0) >= Number(dst.capacity)) {
       throw badRequest(`「${dst.boss_name}」这趟车已满 ${dst.capacity} 人，调不过去`);
     }
-    const slot = body.slotNo == null ? await nextSlotNo(env, dst.id) : Number(body.slotNo);
+    const slot = parseSlot(body.slotNo) ?? await nextSlotNo(env, dst.id);
     statements.push(env.DB.prepare('UPDATE run_member SET run_id = ?, slot_no = ?, updated_at = ? WHERE id = ?')
       .bind(dst.id, slot, now, m.id));
   }
@@ -392,6 +407,12 @@ export async function swapMembers(env: Env, runId: number, memberId: number, bod
   const combo = Boolean(runA.combo_key && runA.combo_key === runB.combo_key);
   const tripA = combo ? await tripOfRun(env, runA) : [runA];
   const tripB = combo ? await tripOfRun(env, runB) : [runB];
+  if (combo) {
+    const targetBosses = new Set(tripB.map((t) => t.boss_id));
+    if (tripA.some((s) => !targetBosses.has(s.boss_id))) {
+      throw badRequest('目标融合车车次不完整，无法整组换位，请先补齐或修复这趟融合车');
+    }
+  }
   const charA = await characterInfo(env, a.character_id);
   const charB = await characterInfo(env, b.character_id);
   if (!charA || !charB) throw notFound('角色不存在');
@@ -433,9 +454,6 @@ export async function replaceMembers(env: Env, runId: number, body: Record<strin
   if (!run) throw notFound(`车次不存在：${runId}`);
   const raw = Array.isArray(body.members) ? body.members : [];
   const requests = raw.filter((r): r is Record<string, unknown> => r != null && typeof r === 'object');
-  if (requests.length > Number(run.capacity)) {
-    throw badRequest(`这趟车最多 ${run.capacity} 人，当前提交 ${requests.length} 人`);
-  }
   interface Item { characterId: number; role: string; status: string; note: string | null }
   const unique: Item[] = [];
   const seenChars = new Set<number>();
@@ -444,12 +462,12 @@ export async function replaceMembers(env: Env, runId: number, body: Record<strin
     if (req.characterId == null) continue;
     const character = await characterInfo(env, Number(req.characterId));
     if (!character) throw notFound(`角色不存在：${req.characterId}`);
+    if (seenChars.has(character.id)) continue;
+    seenChars.add(character.id);
     if (seenPlayers.has(character.player_id)) {
       throw badRequest(`「${character.player_nickname}」在这趟车里出现了两个角色；同一趟车只能上一个自己的角色`);
     }
     seenPlayers.add(character.player_id);
-    if (seenChars.has(character.id)) continue;
-    seenChars.add(character.id);
     unique.push({
       characterId: character.id,
       role: parseMemberRole(req.role),
@@ -458,6 +476,11 @@ export async function replaceMembers(env: Env, runId: number, body: Record<strin
     });
   }
   const trip = await tripOfRun(env, run);
+  for (const target of trip) {
+    if (unique.length > Number(target.capacity)) {
+      throw badRequest(`「${target.boss_name}」最多 ${target.capacity} 人，当前提交 ${unique.length} 人`);
+    }
+  }
   const ids = trip.map((r) => r.id);
   const placeholders = ids.map(() => '?').join(',');
   const now = nowIso();
@@ -479,10 +502,15 @@ export async function replaceMembers(env: Env, runId: number, body: Record<strin
 export async function canTouch(env: Env, runId: number, user: AuthUser): Promise<boolean> {
   if (user.canSchedule) return true;
   if (!user.playerId) return false;
+  const run = await getRunRow(env, runId);
+  if (!run) return false;
+  const trip = await tripOfRun(env, run);
+  const ids = trip.map((r) => r.id);
+  const placeholders = ids.map(() => '?').join(',');
   const row = await env.DB.prepare(
     `SELECT 1 AS ok FROM run_member m JOIN character c ON c.id = m.character_id
-      WHERE m.run_id = ? AND c.player_id = ? LIMIT 1`,
-  ).bind(runId, user.playerId).first();
+      WHERE m.run_id IN (${placeholders}) AND c.player_id = ? LIMIT 1`,
+  ).bind(...ids, user.playerId).first();
   return Boolean(row);
 }
 

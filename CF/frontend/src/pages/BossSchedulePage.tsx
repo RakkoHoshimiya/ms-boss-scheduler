@@ -456,30 +456,21 @@ export default function BossSchedulePage() {
         setBusy(true);
         try {
           if (isComboTarget) {
-            // 融合车：按 characterId 在每条车次上各自定位席位，逐对换位
-            const characterId = dragged?.characterId;
-            if (characterId == null) {
-              throw new Error('找不到被拖拽的角色');
+            // 融合车：一次换位由后端整组处理，避免前端逐条调用产生半成功状态
+            const sourceRun = runs.find((r) => r.id === dragRunIds[0]);
+            const targetSibling = runs.find(
+              (r) => r.bossId === sourceRun?.bossId
+                && r.tier === targetRun.tier
+                && r.runIndex === targetRun.runIndex
+                && targetIds.includes(r.id),
+            );
+            const targetMemberId = targetSibling
+              ? memberIdOfCharacter(targetSibling.id, swapTarget.characterId)
+              : null;
+            if (!sourceRun || !targetSibling || targetMemberId == null) {
+              throw new Error('融合车目标车次不完整，无法换位');
             }
-            for (const sourceId of dragRunIds) {
-              // 目标卡片里与 sourceId 同一成员 BOSS 的那条车次
-              const sourceRun = runs.find((r) => r.id === sourceId);
-              const targetSibling = runs.find(
-                (r) => r.bossId === sourceRun?.bossId && targetIds.includes(r.id),
-              );
-              if (!targetSibling) {
-                continue;
-              }
-              const sourceMemberId = memberIdOfCharacter(sourceId, characterId);
-              const targetMemberId = memberIdOfCharacter(
-                targetSibling.id,
-                swapTarget.characterId,
-              );
-              if (sourceMemberId == null || targetMemberId == null) {
-                continue;
-              }
-              await api.swapMembers(sourceId, sourceMemberId, targetMemberId);
-            }
+            await api.swapMembers(sourceRun.id, drag.memberId, targetMemberId);
             await reloadRuns();
           } else {
             const swapped = await api.swapMembers(dragRunIds[0], drag.memberId, swapTarget.id);
@@ -511,25 +502,18 @@ export default function BossSchedulePage() {
       setBusy(true);
       try {
         if (isComboTarget) {
-          // 融合车：同一角色在 7 条车次上各有自己的席位，按 characterId 逐条定位再挪
-          // （sourceRun/dragged 只在上面的「车已满」分支里定义过，这里要重新取）
-          const draggedHere = runs
-            .find((r) => r.id === dragRunIds[0])
-            ?.members.find((m) => m.id === drag.memberId);
-          const characterId = draggedHere?.characterId;
-          if (characterId == null) {
-            throw new Error('找不到被拖拽的角色');
+          // 融合车：一次调车由后端整组处理，避免前端逐条调用产生半成功状态
+          const sourceRun = runs.find((r) => r.id === dragRunIds[0]);
+          const targetSibling = runs.find(
+            (r) => r.bossId === sourceRun?.bossId
+              && r.tier === targetRun.tier
+              && r.runIndex === targetRun.runIndex
+              && targetIds.includes(r.id),
+          );
+          if (!sourceRun || !targetSibling) {
+            throw new Error('融合车目标车次不完整，无法调车');
           }
-          for (const sourceId of dragRunIds) {
-            const sourceRun = runs.find((r) => r.id === sourceId);
-            const targetSibling = runs.find(
-              (r) => r.bossId === sourceRun?.bossId && targetIds.includes(r.id),
-            );
-            const sourceMemberId = memberIdOfCharacter(sourceId, characterId);
-            if (targetSibling && sourceMemberId != null) {
-              await api.moveMember(sourceId, sourceMemberId, targetSibling.id);
-            }
-          }
+          await api.moveMember(sourceRun.id, drag.memberId, targetSibling.id);
           await reloadRuns();
         } else {
           const result = await api.moveMember(dragRunIds[0], drag.memberId, targetRun.id);
@@ -549,10 +533,8 @@ export default function BossSchedulePage() {
       setBusy(true);
       try {
         if (isComboTarget) {
-          // 融合车：人加进任意一条记录都要同步到全部，保证「要打全打」
-          for (const runId of targetIds) {
-            await api.addMember(runId, { characterId: drag.characterId });
-          }
+          // 融合车：后端一次调用会同步全部成员 BOSS
+          await api.addMember(targetIds[0], { characterId: drag.characterId });
           await reloadRuns();
         } else {
           const updated = await api.addMember(targetIds[0], { characterId: drag.characterId });
@@ -598,17 +580,11 @@ export default function BossSchedulePage() {
       try {
         const ids = targetRunIds.length > 0 ? targetRunIds : [targetRun.id];
         // 目标席位有人 → 先把那个人放回待选池，再上车（等价于互换）
+        // 融合车由后端一次调用同步全部成员 BOSS，避免前端逐条调用产生半成功状态。
         if (targetMemberId > 0) {
-          for (const runId of ids) {
-            const mid = memberIdOfCharacter(runId, targetCharacterId);
-            if (mid != null) {
-              await api.removeMember(runId, mid);
-            }
-          }
+          await api.removeMember(ids[0], targetMemberId);
         }
-        for (const runId of ids) {
-          await api.addMember(runId, { characterId: selected.characterId });
-        }
+        await api.addMember(ids[0], { characterId: selected.characterId });
         await reloadRuns();
         notify(`已把「${selected.label}」排入第 ${targetRun.runIndex} 趟车`);
       } catch (error) {
@@ -632,34 +608,34 @@ export default function BossSchedulePage() {
     setBusy(true);
     try {
       if (targetRun && targetMemberId > 0) {
-        // 点到另一个席位 → 换位（按 characterId 在每条车次上分别定位）
-        for (const sourceId of sourceRunIds) {
-          const sourceSibling = runs.find((r) => r.id === sourceId);
-          const counterpart = runs.find(
-            (r) => r.bossId === sourceSibling?.bossId && r.runIndex === targetRun.runIndex,
-          );
-          if (!counterpart) {
-            continue;
-          }
-          const a = memberIdOfCharacter(sourceId, selected.characterId);
-          const b = memberIdOfCharacter(counterpart.id, targetCharacterId);
-          if (a != null && b != null) {
-            await api.swapMembers(sourceId, a, b);
-          }
+        // 点到另一个席位 → 换位（融合车由后端整组处理）
+        const sourceRun = runs.find((r) => r.id === sourceRunIds[0]);
+        const counterpart = runs.find(
+          (r) => r.bossId === sourceRun?.bossId
+            && r.tier === targetRun.tier
+            && r.runIndex === targetRun.runIndex,
+        );
+        const a = sourceRun ? memberIdOfCharacter(sourceRun.id, selected.characterId) : null;
+        const b = counterpart ? memberIdOfCharacter(counterpart.id, targetCharacterId) : null;
+        if (!sourceRun || !counterpart || a == null || b == null) {
+          throw new Error('目标车次不完整，无法换位');
         }
+        await api.swapMembers(sourceRun.id, a, b);
         notify(`已把「${selected.label}」与「${targetLabel}」换位`);
       } else if (targetRun) {
-        // 点到另一趟车 → 调车
-        for (const sourceId of sourceRunIds) {
-          const sourceSibling = runs.find((r) => r.id === sourceId);
-          const targetSibling = runs.find(
-            (r) => r.bossId === sourceSibling?.bossId && targetRunIds.includes(r.id),
-          );
-          const mid = memberIdOfCharacter(sourceId, selected.characterId);
-          if (targetSibling && mid != null) {
-            await api.moveMember(sourceId, mid, targetSibling.id);
-          }
+        // 点到另一趟车 → 调车（融合车由后端整组处理）
+        const sourceRun = runs.find((r) => r.id === sourceRunIds[0]);
+        const targetSibling = runs.find(
+          (r) => r.bossId === sourceRun?.bossId
+            && r.tier === targetRun.tier
+            && r.runIndex === targetRun.runIndex
+            && targetRunIds.includes(r.id),
+        );
+        const mid = sourceRun ? memberIdOfCharacter(sourceRun.id, selected.characterId) : null;
+        if (!sourceRun || !targetSibling || mid == null) {
+          throw new Error('目标车次不完整，无法调车');
         }
+        await api.moveMember(sourceRun.id, mid, targetSibling.id);
         notify(`已把「${selected.label}」调到第 ${targetRun.runIndex} 趟车`);
       }
       await reloadRuns();
@@ -732,25 +708,25 @@ export default function BossSchedulePage() {
     try {
       let result: { source: RunView; target: RunView };
       if (payloadRunIds.length > 1 && draggedCharacterId != null) {
-        // 融合车：同一角色在每条车次上都有独立席位，
-        // 必须按「同成员 BOSS」逐对换位（后端要求两台车同 BOSS，且按 memberId 定位）
+        // 融合车：一次换位由后端整组处理，避免前端逐条调用产生半成功状态
         const targetMember = targetRun.members.find((m) => m.id === targetMemberId);
         const targetCharacterId = targetMember?.characterId ?? null;
-        for (const sourceId of payloadRunIds) {
-          const sourceSibling = runs.find((r) => r.id === sourceId);
-          // 目标卡片里的车次：与 sourceSibling 同 BOSS（后端要求两台车同 BOSS 才能换位）
-          const counterpart = runs.find(
-            (r) => r.bossId === sourceSibling?.bossId && r.runIndex === targetRun.runIndex,
-          );
-          if (!counterpart || targetCharacterId == null) {
-            continue;
-          }
-          const sourceMemberId = memberIdOfCharacter(sourceId, draggedCharacterId);
-          const targetMemberIdInRun = memberIdOfCharacter(counterpart.id, targetCharacterId);
-          if (sourceMemberId != null && targetMemberIdInRun != null) {
-            await api.swapMembers(sourceId, sourceMemberId, targetMemberIdInRun);
-          }
+        const sourceRun = runs.find((r) => r.id === payloadRunIds[0]);
+        const counterpart = runs.find(
+          (r) => r.bossId === sourceRun?.bossId
+            && r.tier === targetRun.tier
+            && r.runIndex === targetRun.runIndex,
+        );
+        const sourceMemberId = sourceRun
+          ? memberIdOfCharacter(sourceRun.id, draggedCharacterId)
+          : null;
+        const targetMemberIdInRun = counterpart && targetCharacterId != null
+          ? memberIdOfCharacter(counterpart.id, targetCharacterId)
+          : null;
+        if (!sourceRun || !counterpart || sourceMemberId == null || targetMemberIdInRun == null) {
+          throw new Error('目标融合车车次不完整，无法换位');
         }
+        await api.swapMembers(sourceRun.id, sourceMemberId, targetMemberIdInRun);
         await reloadRuns();
         // reloadRuns 之后 state 已是服务端真值，这里给个占位结果避免引用未定义
         result = { source: targetRun, target: targetRun };
@@ -818,18 +794,8 @@ export default function BossSchedulePage() {
     }
     try {
       if (ids.length > 1) {
-        // 融合车：同一个角色在 7 条车次上各有**自己的席位（memberId 不同）**，
-        // 必须按 characterId 在每条车次上分别定位，不能用同一个 memberId 循环。
-        const characterId = run.members.find((m) => m.id === memberId)?.characterId;
-        if (characterId == null) {
-          throw new Error('找不到要移除的席位');
-        }
-        for (const runId of ids) {
-          const targetMemberId = memberIdOfCharacter(runId, characterId);
-          if (targetMemberId != null) {
-            await api.removeMember(runId, targetMemberId);
-          }
-        }
+        // 融合车：后端按 characterId 一次移除全部成员 BOSS 的席位
+        await api.removeMember(ids[0], memberId);
         await reloadRuns();
       } else {
         const updated = await api.removeMember(ids[0], memberId);
