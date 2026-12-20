@@ -118,12 +118,11 @@ export async function createRun(env: Env, body: Record<string, unknown>) {
   if (!Number.isInteger(runIndex) || runIndex < 1) throw badRequest('车次序号至少为 1');
   const status = body.status == null ? 'PLANNED' : parseRunStatus(body.status);
   const now = nowIso();
-  const scheduled = body.scheduled == null ? null : String(body.scheduled);
   const note = body.note == null ? null : String(body.note);
   await env.DB.batch(targets.map((target) => env.DB.prepare(
-    `INSERT INTO boss_run (created_at, updated_at, note, run_index, scheduled, status, tier, boss_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(now, now, note, runIndex, scheduled, status, tier, target.id)));
+    `INSERT INTO boss_run (created_at, updated_at, note, run_index, status, tier, boss_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(now, now, note, runIndex, status, tier, target.id)));
   const created = await env.DB.prepare(
     'SELECT id FROM boss_run WHERE boss_id = ? AND tier = ? AND run_index = ?',
   ).bind(boss.id, tier, runIndex).first<{ id: number }>();
@@ -159,7 +158,6 @@ export async function updateRun(env: Env, id: number, body: Record<string, unkno
   const runIndex = body.runIndex == null ? null : Number(body.runIndex);
   if (runIndex != null && (!Number.isInteger(runIndex) || runIndex < 1)) throw badRequest('车次序号至少为 1');
   const status = body.status == null ? null : parseRunStatus(body.status);
-  const scheduled = body.scheduled === undefined ? null : (body.scheduled == null ? null : String(body.scheduled));
   const note = body.note === undefined ? null : (body.note == null ? null : String(body.note));
   const now = nowIso();
   const ids = trip.map((r) => r.id);
@@ -175,9 +173,9 @@ export async function updateRun(env: Env, id: number, body: Record<string, unkno
     const nextStatus = status == null ? target.status : status;
     if (isPrimary) {
       statements.push(env.DB.prepare(
-        `UPDATE boss_run SET boss_id = ?, tier = ?, run_index = ?, status = ?, scheduled = ?, note = ?, updated_at = ?
+        `UPDATE boss_run SET boss_id = ?, tier = ?, run_index = ?, status = ?, note = ?, updated_at = ?
           WHERE id = ?`,
-      ).bind(bossId, tier, nextIndex, nextStatus, scheduled, note, now, target.id));
+      ).bind(bossId, tier, nextIndex, nextStatus, note, now, target.id));
     } else {
       statements.push(env.DB.prepare(
         `UPDATE boss_run SET tier = ?, run_index = ?, status = ?, updated_at = ? WHERE id = ?`,
@@ -260,9 +258,9 @@ export async function copyRun(env: Env, id: number) {
   const newIndex = await nextRunIndex(env, source.boss_id, source.tier);
   const now = nowIso();
   await env.DB.batch(trip.map((row) => env.DB.prepare(
-    `INSERT INTO boss_run (created_at, updated_at, note, run_index, scheduled, status, tier, boss_id)
-     VALUES (?, ?, ?, ?, ?, 'PLANNED', ?, ?)`,
-  ).bind(now, now, source.note, newIndex, source.scheduled, source.tier, row.boss_id)));
+    `INSERT INTO boss_run (created_at, updated_at, note, run_index, status, tier, boss_id)
+     VALUES (?, ?, ?, ?, 'PLANNED', ?, ?)`,
+  ).bind(now, now, source.note, newIndex, source.tier, row.boss_id)));
   const created = await env.DB.prepare(
     'SELECT id FROM boss_run WHERE boss_id = ? AND tier = ? AND run_index = ?',
   ).bind(source.boss_id, source.tier, newIndex).first<{ id: number }>();
@@ -509,7 +507,7 @@ export async function myMembers(env: Env, runId: number, user: AuthUser) {
 export async function playerRuns(env: Env, playerId: number) {
   const rows = await env.DB.prepare(
     `SELECT m.id AS member_id, r.id AS run_id, r.boss_id, b.name AS boss_name, g.name AS group_name,
-            r.tier, r.run_index, r.scheduled, r.status, b.capacity,
+            r.tier, r.run_index, r.status, b.capacity,
             (SELECT COUNT(*) FROM run_member x WHERE x.run_id = r.id) AS member_count,
             c.id AS character_id, c.job AS character_job, c.power AS character_power
        FROM run_member m
@@ -520,7 +518,7 @@ export async function playerRuns(env: Env, playerId: number) {
       WHERE c.player_id = ? ORDER BY m.id ASC`,
   ).bind(playerId).all<{
     run_id: number; boss_id: number; boss_name: string; group_name: string; tier: string;
-    run_index: number; scheduled: string | null; status: string; member_count: number; capacity: number;
+    run_index: number; status: string; member_count: number; capacity: number;
     character_id: number; character_job: string; character_power: number;
   }>();
   return rows.results.map((r) => ({
@@ -531,7 +529,6 @@ export async function playerRuns(env: Env, playerId: number) {
     tier: r.tier,
     tierLabel: tierLabel(r.tier),
     runIndex: Number(r.run_index),
-    scheduled: r.scheduled,
     status: r.status,
     memberCount: Number(r.member_count),
     capacity: Number(r.capacity),

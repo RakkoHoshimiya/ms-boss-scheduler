@@ -9,8 +9,11 @@
 - **附件**：按 512 KiB 分块存入 D1，不依赖 R2
 - **语音**：可选，LiveKit；未配置时前端显示「语音服务尚未开通」
 
-> 基线数据库为空：不包含任何群友、账号（管理员首次请求自动创建）、BOSS、车次或攻略数据。
-> 部署完成后由管理员在页面里自行创建分组、BOSS、群友和排班。
+> 基线数据库不包含任何群友、账号（管理员首次请求自动创建）、车次或攻略数据。
+> `0004` 迁移保留原有 15 个 BOSS（原初世界 6 个、神秘河 9 个，含 7 连融合车）；
+> `0003` 迁移新增两个周常 BOSS：贝罗娜（Bellona，Easy/Normal/Hard）与
+> 瓦尔德里克斯（Baldrix / 人马，Normal/Hard），均最多 3 人。
+> 新部署共 17 个 BOSS，不含任何玩家/车次数据。
 
 ## 目录结构
 
@@ -21,7 +24,10 @@ CF/
 ├── package.json                   构建 / 迁移 / 部署脚本
 ├── migrations/
 │   ├── 0001_schema.sql            表结构、索引、不变量触发器
-│   └── 0002_seed.sql              空迁移（保留编号，不导入任何种子数据）
+│   ├── 0002_seed.sql              空迁移（保留编号，不导入任何种子数据）
+│   ├── 0003_add_bellona_valderix.sql  预置原初世界两个周常 BOSS
+│   ├── 0004_seed_boss_catalog.sql 保留原有 15 个 BOSS 目录
+│   └── 0005_remove_scheduled_status.sql  清除具体时间与「已取消」状态
 ├── functions/api/[[path]].ts      Pages Functions 入口
 ├── src/
 │   ├── app.ts                     路由、鉴权、CORS、限流、缓存、错误映射
@@ -70,7 +76,10 @@ database_id = "这里填真实的 database_id"
 npm run db:migrate:remote
 ```
 
-`0001_schema.sql` 建表；`0002_seed.sql` 是空迁移，不会写入任何演示/个人数据。
+`0001_schema.sql` 建表；`0002_seed.sql` 是空迁移，不会写入任何演示/个人数据；
+`0003_add_bellona_valderix.sql` 写入贝罗娜、瓦尔德里克斯两个周常 BOSS；
+`0004_seed_boss_catalog.sql` 保留原有 15 个 BOSS 与两个分组，不含玩家/车次数据；
+`0005_remove_scheduled_status.sql` 清除旧车次的具体时间，并把「已取消」统一改为「待打」。
 
 ### 4. 创建 Pages 项目并设置密钥
 
@@ -140,7 +149,9 @@ Linux/macOS 或 Windows 环境运行；API 逻辑本身不依赖 workerd 专有�
 6. **语音**：LiveKit token 用 WebCrypto HS256 签发；在线人数查询需要配置
    `GMSR_VOICE_HTTP_BASE`，否则显示 0 人。
 7. **`/api/stats/overview`**：原项目已移除该接口，前端也未使用；本版未实现。
-8. **Agent Tracing**：项目中没有 Think / AIChatAgent / Pi / Flue / AI SDK / Agent 类等
+8. **车次状态与时间**：车次不再记录或显示具体时间（时间沟通交给群聊）；
+   完成状态只保留 `PLANNED`（待打）与 `DONE`（已完成），旧 `CANCELED` 数据由 `0005` 迁移归为 `PLANNED`。
+9. **Agent Tracing**：项目中没有 Think / AIChatAgent / Pi / Flue / AI SDK / Agent 类等
    agent 入口，因此没有框架埋点，也不会记录任何 agent payload。Cloudflare Pages 的
    `wrangler.toml` **不支持 `[otlp]` 绑定**（部署校验会直接拒绝），所以 Pages 配置里
    没有该绑定；`wrangler.worker.example.toml` 保留了独立 Worker agent 的 `[otlp]`

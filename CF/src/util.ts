@@ -110,9 +110,9 @@ export function parseTier(tier: unknown): string {
   return value;
 }
 
-export function parseRunStatus(value: unknown): 'PLANNED' | 'DONE' | 'CANCELED' {
+export function parseRunStatus(value: unknown): 'PLANNED' | 'DONE' {
   const v = String(value ?? '').trim().toUpperCase();
-  if (v === 'PLANNED' || v === 'DONE' || v === 'CANCELED') return v;
+  if (v === 'PLANNED' || v === 'DONE') return v;
   throw badRequest(`未知状态：${value}`);
 }
 
@@ -141,6 +141,8 @@ export const ALLOWED_TIERS: Record<string, string[]> = {
   戴米安: ['N', 'H'],
   绿水灵王: ['N', 'H', 'C'],
   老黑能量车: ['H', 'EX'],
+  贝罗娜: ['E', 'N', 'H'],
+  瓦尔德里克斯: ['N', 'H'],
   路西德: ['E', 'N', 'H'],
   威尔: ['E', 'N', 'H'],
   至暗魔晶: ['N', 'C', 'H'],

@@ -50,6 +50,8 @@ public final class BossTierCatalog {
         ALLOWED.put("戴米安", List.of("N", "H"));
         ALLOWED.put("绿水灵王", List.of("N", "H", "C"));
         ALLOWED.put("老黑能量车", List.of("H", "EX"));
+        ALLOWED.put("贝罗娜", List.of("E", "N", "H"));
+        ALLOWED.put("瓦尔德里克斯", List.of("N", "H"));
         ALLOWED.put("路西德", List.of("E", "N", "H"));
         ALLOWED.put("威尔", List.of("E", "N", "H"));
         ALLOWED.put("至暗魔晶", List.of("N", "C", "H"));

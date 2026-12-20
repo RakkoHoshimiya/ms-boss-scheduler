@@ -306,11 +306,6 @@ textarea {
   border-color: #26604c;
 }
 
-.tag.status-CANCELED {
-  color: var(--danger);
-  border-color: #5b2a2a;
-}
-
 input[type='text'],
 input[type='password'],
 input[type='number'],

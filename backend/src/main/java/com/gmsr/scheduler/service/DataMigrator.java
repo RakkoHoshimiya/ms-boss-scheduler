@@ -113,6 +113,11 @@ public class DataMigrator implements ApplicationRunner {
         BOSS_META.put("敦凯尔", new BossMeta("敦凯尔", "darknell"));
         // 特殊
         BOSS_META.put("老黑能量车", new BossMeta("老黑能量车", "blackmage"));
+        BOSS_META.put("贝罗娜", new BossMeta("贝罗娜", "bellona"));
+        BOSS_META.put("Bellona", new BossMeta("贝罗娜", "bellona"));
+        BOSS_META.put("瓦尔德里克斯", new BossMeta("瓦尔德里克斯", "baldrix"));
+        BOSS_META.put("Baldrix", new BossMeta("瓦尔德里克斯", "baldrix"));
+        BOSS_META.put("人马", new BossMeta("瓦尔德里克斯", "baldrix"));
     }
 
     /** BOSS 展示名与图标。 */
@@ -150,6 +155,8 @@ public class DataMigrator implements ApplicationRunner {
             Map.entry("戴米安", "H"),
             Map.entry("绿水灵王", "C"),
             Map.entry("老黑能量车", "EX"),
+            Map.entry("贝罗娜", "H"),
+            Map.entry("瓦尔德里克斯", "H"),
             Map.entry("路西德", "H"),
             Map.entry("威尔", "H"),
             Map.entry("至暗魔晶", "C"),

@@ -324,7 +324,6 @@ export const api = {
     bossId: number;
     tier?: string;
     runIndex?: number;
-    scheduled?: string;
     status?: string;
     note?: string;
   }) =>
@@ -335,14 +334,13 @@ export const api = {
         bossId?: number;
       tier?: string;
       runIndex?: number;
-      scheduled?: string;
-      status?: string;
+        status?: string;
       note?: string;
     },
   ) => request<RunView>(`/runs/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteRun: (id: number) => request<void>(`/runs/${id}`, { method: 'DELETE' }),
   copyRun: (id: number) => request<RunView>(`/runs/${id}/copy`, { method: 'POST' }),
-  setRunStatus: (id: number, status: 'DONE' | 'PLANNED' | 'CANCELED') =>
+  setRunStatus: (id: number, status: 'DONE' | 'PLANNED') =>
     request<RunView>(`/runs/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),
   myMembers: (id: number) => request<MemberView[]>(`/runs/${id}/my-members`),
   addMember: (runId: number, body: { characterId: number; slotNo?: number; role?: string; status?: string; note?: string }) =>

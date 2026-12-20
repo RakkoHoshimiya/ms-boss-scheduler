@@ -5,7 +5,7 @@ import Modal from './Modal';
 import { useToast } from './Toast';
 import { STATUS_OPTIONS, TIER_OPTIONS } from './ui';
 
-/** 车次设置弹窗：难度、序号、时间安排、完成情况、备注。 */
+/** 车次设置弹窗：难度、序号、完成情况、备注。 */
 export default function RunFormModal({
   bossId,
   bossName,
@@ -27,7 +27,6 @@ export default function RunFormModal({
   const [form, setForm] = useState({
     tier: initial?.tier ?? defaultTier ?? '',
     runIndex: initial ? String(initial.runIndex) : '',
-    scheduled: initial?.scheduled ?? '',
     status: initial?.status ?? 'PLANNED',
     note: initial?.note ?? '',
   });
@@ -41,7 +40,6 @@ export default function RunFormModal({
         bossId,
         tier: form.tier || undefined,
         runIndex: form.runIndex ? Number(form.runIndex) : undefined,
-        scheduled: form.scheduled,
         status: form.status,
         note: form.note,
       };
@@ -95,14 +93,6 @@ export default function RunFormModal({
             min={1}
             value={form.runIndex}
             onChange={(e) => setForm({ ...form, runIndex: e.target.value })}
-          />
-        </label>
-        <label className="field">
-          <span>时间安排（自由填写，如「周五 21:00」）</span>
-          <input
-            type="text"
-            value={form.scheduled ?? ''}
-            onChange={(e) => setForm({ ...form, scheduled: e.target.value })}
           />
         </label>
         <label className="field">

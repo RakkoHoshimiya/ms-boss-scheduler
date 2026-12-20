@@ -76,7 +76,7 @@ export default function MyRunsPage() {
       setMyRuns((prev) =>
         prev.map((item) => (byId.has(item.runId) ? { ...item, status: byId.get(item.runId)! } : item)),
       );
-      notify(status === 'DONE' ? '整趟车都标记完成啦，辛苦！' : '已改回未完成');
+      notify(status === 'DONE' ? '整趟车都标记完成啦，辛苦！' : '已改回待打');
     } catch (error) {
       notify(error instanceof Error ? error.message : '标记失败', 'error');
       load();
@@ -220,7 +220,7 @@ export default function MyRunsPage() {
         <div className="card">
           <div className="card-title">这里是「我的车次」</div>
           <p className="muted" style={{ marginTop: 0 }}>
-            登录后这里只显示<strong>你自己要打的 BOSS 与车次</strong>，可以标记「未完成 / 已完成」。
+            登录后这里只显示<strong>你自己要打的 BOSS 与车次</strong>，可以标记「待打 / 已完成」。
           </p>
           <p className="muted">
             还没账号？找管理员要你的 QQ 号账号。想先看全群排班，去{' '}
@@ -300,7 +300,6 @@ export default function MyRunsPage() {
                     <div className="tile-time">
                       🎮 我用 <strong>{item.characterJob}</strong>（{item.characterPower}M）上这趟车
                     </div>
-                    {item.scheduled ? <div className="tile-time">🕘 {item.scheduled}</div> : null}
                     {item.comboMemberNames ? (
                       <div className="tile-time" title={item.comboMemberNames.join(' → ')}>
                         🔗 要打全打：{item.comboMemberNames.join(' · ')}
@@ -325,7 +324,7 @@ export default function MyRunsPage() {
                       <div className="spacer" />
                       {item.status === 'DONE' ? (
                         <button className="btn small" onClick={() => void mark(item.groupRunIds, 'PLANNED')}>
-                          改回未完成
+                          改回待打
                         </button>
                       ) : (
                         <button className="btn small primary" onClick={() => void mark(item.groupRunIds, 'DONE')}>

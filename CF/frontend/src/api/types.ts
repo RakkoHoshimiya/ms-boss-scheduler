@@ -91,7 +91,7 @@ export interface BossView {
   /** 融合车固定难度 */
   comboTier?: string | null;
   /**
-   * 按月刷新：true 表示只有**每月 1 号 08:00** 才把它的车次重置为「未完成」，
+   * 按月刷新：true 表示只有**每月 1 号 08:00** 才把它的车次重置为「待打」，
    * 不跟随每周四的重置（例如「老黑能量车」，游戏里一个月才刷一次）。
    */
   monthly?: boolean;
@@ -125,8 +125,7 @@ export interface RunView {
   tierLabel: string;
   capacity: number;
   runIndex: number;
-  scheduled?: string | null;
-  status: 'PLANNED' | 'DONE' | 'CANCELED';
+  status: 'PLANNED' | 'DONE';
   note?: string | null;
   memberCount: number;
   powerTotal: number;
@@ -178,8 +177,7 @@ export interface PlayerRunView {
   tier: string;
   tierLabel?: string | null;
   runIndex: number;
-  scheduled?: string | null;
-  status: 'PLANNED' | 'DONE' | 'CANCELED';
+  status: 'PLANNED' | 'DONE';
   memberCount: number;
   capacity: number;
   /** 角色 id：按角色筛选时用（只靠职业名会混淆同职业的两个角色） */

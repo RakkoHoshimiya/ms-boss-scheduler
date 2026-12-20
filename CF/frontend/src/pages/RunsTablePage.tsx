@@ -129,7 +129,7 @@ export default function RunsTablePage() {
     try {
       const updated = await api.setRunStatus(run.id, status);
       setRuns((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-      notify(status === 'DONE' ? '已标记完成' : '已改回未完成');
+      notify(status === 'DONE' ? '已标记完成' : '已改回待打');
     } catch (error) {
       notify(error instanceof Error ? error.message : '标记失败', 'error');
     } finally { setMarking(false); }
@@ -142,7 +142,7 @@ export default function RunsTablePage() {
         <span className="sub">
           按 BOSS 汇总，方便查阅；车上成员可以标记自己车的攻坚状态
           <span className="muted">
-            {' '}· 完成状态每周四 08:00 自动重置为「未完成」
+            {' '}· 完成状态每周四 08:00 自动重置为「待打」
             {resetInfo?.lastResetAt ? `（上次：${fmtResetTime(resetInfo.lastResetAt)}）` : ''}
             {resetInfo?.nextMonthlyResetAt
               ? `；按月刷新的 BOSS（如老黑能量车）只在每月 1 号 08:00 重置（下次：${fmtResetTime(resetInfo.nextMonthlyResetAt)}）`
@@ -250,13 +250,12 @@ export default function RunsTablePage() {
                     <footer className="rc-foot">
                       <span className="muted">
                         {run.memberCount}/{run.capacity} 人 · 总战力 {run.powerTotal}M
-                        {run.scheduled ? ` · ${run.scheduled}` : ''}
                       </span>
                       <div className="spacer" />
                       {canEdit || mine ? (
                         run.status === 'DONE' ? (
                           <button className="btn small" onClick={() => markStatus(run, 'PLANNED')}>
-                            改回未完成
+                            改回待打
                           </button>
                         ) : (
                           <button className="btn small primary" onClick={() => markStatus(run, 'DONE')}>
@@ -315,14 +314,13 @@ export default function RunsTablePage() {
                       <td>{run.powerTotal}M</td>
                       <td>
                         <span className={`tag status-${run.status}`}>{statusLabel(run.status)}</span>
-                        {run.scheduled ? <div className="muted">{run.scheduled}</div> : null}
                       </td>
                       <td>
                         <div className="row-actions">
                           {canEdit || mine ? (
                             run.status === 'DONE' ? (
                               <button className="btn small" onClick={() => markStatus(run, 'PLANNED')}>
-                                改回未完成
+                                改回待打
                               </button>
                             ) : (
                               <button className="btn small primary" onClick={() => markStatus(run, 'DONE')}>

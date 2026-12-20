@@ -32,7 +32,6 @@ export function sortTiers(tiers: (string | null | undefined)[]): string[] {
 export const STATUS_OPTIONS = [
   { value: 'PLANNED', label: '待打' },
   { value: 'DONE', label: '已完成' },
-  { value: 'CANCELED', label: '已取消' },
 ];
 
 export const MEMBER_STATUS_OPTIONS = [

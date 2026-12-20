@@ -33,7 +33,6 @@ export interface RunRow {
   capacity: number;
   tier: string;
   run_index: number;
-  scheduled: string | null;
   status: string;
   note: string | null;
   combo_key: string | null;
@@ -148,7 +147,6 @@ export function runView(r: RunRow, members: MemberRow[]) {
     tierLabel: tierLabel(r.tier),
     capacity: Number(r.capacity),
     runIndex: Number(r.run_index),
-    scheduled: r.scheduled,
     status: r.status,
     note: r.note,
     memberCount: ms.length,
@@ -189,7 +187,7 @@ export async function getBoss(env: Env, id: number) {
 
 const RUN_SELECT = `
   SELECT r.id, r.boss_id, b.name AS boss_name, b.icon_key AS boss_icon_key, g.name AS group_name,
-         b.capacity, r.tier, r.run_index, r.scheduled, r.status, r.note, b.combo_key
+         b.capacity, r.tier, r.run_index, r.status, r.note, b.combo_key
     FROM boss_run r
     JOIN boss b ON b.id = r.boss_id
     JOIN boss_group g ON g.id = b.group_id
@@ -291,7 +289,7 @@ export async function tripOfRun(env: Env, run: RunRow): Promise<RunRow[]> {
   if (!run.combo_key) return [run];
   const rows = await env.DB.prepare(
     `SELECT r.id, r.boss_id, b.name AS boss_name, b.icon_key AS boss_icon_key, g.name AS group_name,
-            b.capacity, r.tier, r.run_index, r.scheduled, r.status, r.note, b.combo_key
+            b.capacity, r.tier, r.run_index, r.status, r.note, b.combo_key
        FROM boss_run r
        JOIN boss b ON b.id = r.boss_id
        JOIN boss_group g ON g.id = b.group_id

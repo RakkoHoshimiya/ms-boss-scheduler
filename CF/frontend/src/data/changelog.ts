@@ -34,6 +34,15 @@ export const CHANGE_TYPE_LABEL: Record<ChangeType, string> = {
 
 export const CHANGE_LOG: ChangeGroup[] = [
   {
+    date: '12/20',
+    title: '新增原初世界周常 BOSS',
+    entries: [
+      { type: 'feature', text: '新增「贝罗娜（Bellona）」与「瓦尔德里克斯（Baldrix / 人马）」两个原初世界周常 BOSS，均最多 3 人' },
+      { type: 'feature', text: '贝罗娜可选 Easy / Normal / Hard；瓦尔德里克斯可选 Normal / Hard' },
+      { type: 'improve', text: '车次不再填写或显示具体时间，时间沟通交给群聊；完成状态只保留「待打 / 已完成」' },
+    ],
+  },
+  {
     date: '11/21',
     title: '按月刷新的 BOSS 不再跟随每周重置',
     entries: [

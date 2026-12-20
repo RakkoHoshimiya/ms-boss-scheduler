@@ -1193,8 +1193,6 @@ export default function BossSchedulePage() {
                     {run.memberCount}/{run.capacity}
                   </span>
                 </header>
-                {run.scheduled ? <div className="tile-time">🕘 {run.scheduled}</div> : null}
-
                 {/*
                   换位落点冲突判断：如果被拖角色所属玩家在「目标车」上已经有别的角色，
                   那么换位会让同一个人在同一趟车上出现两个角色 —— 游戏里不可能这样打，
@@ -1664,7 +1662,7 @@ function BossFormModal({
             />
             按月刷新
             <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>
-              这个 BOSS 游戏里一个月才刷一次（如老黑能量车）：勾上后只有每月 1 号 08:00 才把车次改回「未完成」，不跟随每周四的重置
+              这个 BOSS 游戏里一个月才刷一次（如老黑能量车）：勾上后只有每月 1 号 08:00 才把车次改回「待打」，不跟随每周四的重置
             </span>
           </label>
         </div>

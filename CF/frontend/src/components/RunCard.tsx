@@ -61,8 +61,6 @@ export default function RunCard({ run, mine, canEdit, canMark, onStatus, onEdite
         <span className={`tag status-${run.status}`}>{statusLabel(run.status)}</span>
       </header>
 
-      {run.scheduled ? <div className="tile-time">🕘 {run.scheduled}</div> : null}
-
       <ul className="tile-members">
         {run.members.map((member) => (
           <li key={member.id} title={memberTooltip(member)}>
@@ -90,7 +88,7 @@ export default function RunCard({ run, mine, canEdit, canMark, onStatus, onEdite
         {canMark ? (
           done ? (
             <button className="btn small" disabled={busy} onClick={() => mark('PLANNED')}>
-              改回未完成
+              改回待打
             </button>
           ) : (
             <button className="btn small primary" disabled={busy} onClick={() => mark('DONE')}>

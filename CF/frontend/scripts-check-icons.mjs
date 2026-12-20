@@ -7,6 +7,7 @@ const REQUIRED = [
   'seren', 'kalos', 'kaling', 'adversary', 'evilstar', 'limbo',
   'lotus', 'damien', 'slimeking', 'blackmage',
   'lucid', 'will', 'gloom', 'hilla', 'darknell',
+  'bellona', 'baldrix',
 ];
 
 const files = fs.existsSync(ICON_DIR) ? fs.readdirSync(ICON_DIR) : [];
