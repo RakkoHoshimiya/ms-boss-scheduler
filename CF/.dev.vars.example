@@ -6,5 +6,5 @@ GMSR_CORS=http://localhost:5173
 GMSR_VOICE_ENABLED=false
 # GMSR_VOICE_API_KEY=
 # GMSR_VOICE_API_SECRET=
-# GMSR_VOICE_WS_URL=wss://livekit.example.com/rtc
+# GMSR_VOICE_WS_URL=wss://livekit.example.com
 # GMSR_VOICE_HTTP_BASE=https://livekit.example.com

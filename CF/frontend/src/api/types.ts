@@ -191,7 +191,6 @@ export interface VoiceRoom {
   id: string;
   name: string;
   description: string;
-  icon: string;
   /** 当前在线人数 */
   onlineCount?: number;
   /** 当前在线成员显示名（列表页就能看到谁在里面） */

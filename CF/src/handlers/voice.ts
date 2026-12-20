@@ -4,9 +4,9 @@ import { AppError, badRequest, notFound } from '../util';
 import { signJwtHs256 } from '../crypto';
 
 const ROOMS = [
-  { id: 'boss-1', name: '语音频道 1', description: '1 号 BOSS 攻坚频道', icon: '🎙' },
-  { id: 'boss-2', name: '语音频道 2', description: '2 号 BOSS 攻坚频道', icon: '🎙' },
-  { id: 'boss-3', name: '语音频道 3', description: '3 号 BOSS 攻坚频道', icon: '🎙' },
+  { id: 'boss-1', name: '语音频道 1', description: '1 号 BOSS 攻坚频道' },
+  { id: 'boss-2', name: '语音频道 2', description: '2 号 BOSS 攻坚频道' },
+  { id: 'boss-3', name: '语音频道 3', description: '3 号 BOSS 攻坚频道' },
 ];
 
 function ready(env: Env): boolean {

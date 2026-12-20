@@ -6,7 +6,7 @@ import { useToast } from '../components/Toast';
 import { useVoice } from '../components/VoiceContextBase';
 import { checkWebRtc } from '../utils/webrtc-check';
 import { deafenButtonLabel, deafenButtonTitle, micButtonLabel, micButtonTitle } from '../utils/audio-gain';
-import { DeafenedIcon, MicMutedIcon } from '../components/VoiceIcons';
+import { DeafenedIcon, MicIcon, MicMutedIcon } from '../components/VoiceIcons';
 import VolumeControl from '../components/VolumeControl';
 
 /**
@@ -116,7 +116,7 @@ export default function VoicePage() {
           const count = names.length;
           return (
             <div className={`voice-card ${isActive ? 'active' : ''}`} key={room.id}>
-              <div className="voice-icon">{room.icon}</div>
+              <div className="voice-icon"><MicIcon size={22} /></div>
               <div className="voice-name">{room.name}</div>
               <div className="voice-desc muted">{room.description}</div>
 

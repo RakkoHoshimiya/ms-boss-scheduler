@@ -119,8 +119,15 @@ npx wrangler pages secret put GMSR_PLAYER_PASSWORD --project-name gmsr-scheduler
 | `GMSR_LOGIN_LOCK_MINUTES` | 锁定时长（分钟），默认 15 |
 | `GMSR_VOICE_ENABLED` | `true` 时启用语音 |
 | `GMSR_VOICE_API_KEY` / `GMSR_VOICE_API_SECRET` | LiveKit 密钥 |
-| `GMSR_VOICE_WS_URL` | 形如 `wss://域名/rtc` |
+| `GMSR_VOICE_WS_URL` | LiveKit WebSocket 地址，形如 `wss://域名`；不要带 `/rtc`，客户端会自动追加 |
 | `GMSR_VOICE_HTTP_BASE` | LiveKit HTTP API 地址（用于在线人数），例如 `https://域名` |
+
+> 启用 LiveKit Cloud 语音时：创建项目后复制 API Key / API Secret，并把它们设置为 Pages Secret：
+> `wrangler pages secret put GMSR_VOICE_API_KEY --project-name gmsr-scheduler` 与
+> `wrangler pages secret put GMSR_VOICE_API_SECRET --project-name gmsr-scheduler`。
+> `GMSR_VOICE_WS_URL` 填 `wss://<项目域名>.livekit.cloud`（不要带 `/rtc`），
+> `GMSR_VOICE_HTTP_BASE` 填 `https://<项目域名>.livekit.cloud`，`GMSR_VOICE_ENABLED=true`。
+> 修改 Pages 环境变量或密钥后需要重新部署才会生效。
 
 ### 5. 构建并部署
 

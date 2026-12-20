@@ -32,6 +32,29 @@ function MicBody() {
   );
 }
 
+
+/** 普通麦克风（语音房间卡片用，不带状态斜杠）。 */
+export function MicIcon({ size = 22, className = '', title = '语音频道' }: IconProps) {
+  return (
+    <svg
+      className={`voice-icon ${className}`}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      role="img"
+      aria-label={title}
+    >
+      <title>{title}</title>
+      <MicBody />
+    </svg>
+  );
+}
+
 /**
  * 闭麦：麦克风 + 斜杠。
  * 含义 = 我的麦克风被关掉了，队友听不到我说话。
