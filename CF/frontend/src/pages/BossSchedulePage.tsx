@@ -1482,7 +1482,7 @@ function BossFormModal({
   const [iconKey, setIconKey] = useState(initial?.iconKey ?? '');
   const [note, setNote] = useState(initial?.note ?? '');
   /**
-   * 按月刷新：游戏里一个月才刷一次的 BOSS（如老黑能量车）。
+   * 按月刷新：游戏里一个月才刷一次的 BOSS（如黑魔法师）。
    * 勾上之后它**不跟随每周四的重置**，只在每月 1 号 08:00 归零。
    */
   const [monthly, setMonthly] = useState(initial?.monthly ?? false);
@@ -1628,7 +1628,7 @@ function BossFormModal({
             />
             按月刷新
             <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>
-              这个 BOSS 游戏里一个月才刷一次（如老黑能量车）：勾上后只有每月 1 号 08:00 才把车次改回「待打」，不跟随每周四的重置
+              这个 BOSS 游戏里一个月才刷一次（如黑魔法师）：勾上后只有每月 1 号 08:00 才把车次改回「待打」，不跟随每周四的重置
             </span>
           </label>
         </div>

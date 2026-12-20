@@ -92,7 +92,7 @@ export interface BossView {
   comboTier?: string | null;
   /**
    * 按月刷新：true 表示只有**每月 1 号 08:00** 才把它的车次重置为「待打」，
-   * 不跟随每周四的重置（例如「老黑能量车」，游戏里一个月才刷一次）。
+   * 不跟随每周四的重置（例如「黑魔法师」，游戏里一个月才刷一次）。
    */
   monthly?: boolean;
 }

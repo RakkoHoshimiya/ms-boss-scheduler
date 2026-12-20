@@ -145,7 +145,7 @@ export default function RunsTablePage() {
             {' '}· 完成状态每周四 08:00 自动重置为「待打」
             {resetInfo?.lastResetAt ? `（上次：${fmtResetTime(resetInfo.lastResetAt)}）` : ''}
             {resetInfo?.nextMonthlyResetAt
-              ? `；按月刷新的 BOSS（如老黑能量车）只在每月 1 号 08:00 重置（下次：${fmtResetTime(resetInfo.nextMonthlyResetAt)}）`
+              ? `；按月刷新的 BOSS（如黑魔法师）只在每月 1 号 08:00 重置（下次：${fmtResetTime(resetInfo.nextMonthlyResetAt)}）`
               : ''}
           </span>
         </span>

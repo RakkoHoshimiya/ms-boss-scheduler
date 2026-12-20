@@ -27,7 +27,8 @@ CF/
 │   ├── 0002_seed.sql              空迁移（保留编号，不导入任何种子数据）
 │   ├── 0003_add_bellona_valderix.sql  预置原初世界两个周常 BOSS
 │   ├── 0004_seed_boss_catalog.sql 保留原有 15 个 BOSS 目录
-│   └── 0005_remove_scheduled_status.sql  清除具体时间与「已取消」状态
+│   ├── 0005_remove_scheduled_status.sql  清除具体时间与「已取消」状态
+│   └── 0006_rename_old_black_boss.sql 将「老黑能量车」更名为「黑魔法师」
 ├── functions/api/[[path]].ts      Pages Functions 入口
 ├── src/
 │   ├── app.ts                     路由、鉴权、CORS、限流、缓存、错误映射
@@ -93,7 +94,8 @@ npm run db:migrate:remote
 `0001_schema.sql` 建表；`0002_seed.sql` 是空迁移，不会写入任何演示/个人数据；
 `0003_add_bellona_valderix.sql` 写入贝罗娜、瓦尔德里克斯两个周常 BOSS；
 `0004_seed_boss_catalog.sql` 保留原有 15 个 BOSS 与两个分组，不含玩家/车次数据；
-`0005_remove_scheduled_status.sql` 清除旧车次的具体时间，并把「已取消」统一改为「待打」。
+`0005_remove_scheduled_status.sql` 清除旧车次的具体时间，并把「已取消」统一改为「待打」；
+`0006_rename_old_black_boss.sql` 把旧昵称「老黑能量车」统一为正式名称「黑魔法师」。
 
 ### 4. 创建 Pages 项目并设置密钥
 

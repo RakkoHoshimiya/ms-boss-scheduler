@@ -47,7 +47,7 @@ export const CHANGE_LOG: ChangeGroup[] = [
     date: '11/21',
     title: '按月刷新的 BOSS 不再跟随每周重置',
     entries: [
-      { type: 'fix', text: '老黑能量车（黑魔法师）一个月才刷一次，之前却被每周四 08:00 和普通 BOSS 一起清掉。现在它只在每月 1 号 08:00 重置，每周重置会跳过它' },
+      { type: 'fix', text: '黑魔法师一个月才刷一次，之前却被每周四 08:00 和普通 BOSS 一起清掉。现在它只在每月 1 号 08:00 重置，每周重置会跳过它' },
       { type: 'feature', text: 'BOSS 编辑里新增「按月刷新」勾选：勾上后该 BOSS 的车次只在每月 1 号 08:00 归零，适合一个月才刷一次的 BOSS' },
       { type: 'improve', text: '车次一览表顶部补充了按月刷新的说明与下次重置时间，卡片上也会标出「按月刷新」' },
     ],
@@ -283,7 +283,7 @@ export const CHANGE_LOG: ChangeGroup[] = [
       { type: 'improve', text: '启动时自动检查 Redis 与默认密码，有问题直接在日志里告警' },
       { type: 'fix', text: '修复「新增车次」报 500 的问题' },
       { type: 'fix', text: '修复按月 BOSS 新建车次报「排班周期格式不正确」的问题' },
-      { type: 'feature', text: '老黑能量车改为按月刷新：排班周期改成 上月 / 本月 / 下月（它一个月才刷一次，不是周四 CD）' },
+      { type: 'feature', text: '黑魔法师改为按月刷新：排班周期改成 上月 / 本月 / 下月（它一个月才刷一次，不是周四 CD）' },
     ],
   },
   {

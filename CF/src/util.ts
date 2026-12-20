@@ -140,7 +140,7 @@ export const ALLOWED_TIERS: Record<string, string[]> = {
   斯乌: ['N', 'H', 'C', 'EX'],
   戴米安: ['N', 'H'],
   绿水灵王: ['N', 'H', 'C'],
-  老黑能量车: ['H', 'EX'],
+  黑魔法师: ['H', 'EX'],
   贝罗娜: ['E', 'N', 'H'],
   瓦尔德里克斯: ['N', 'H'],
   路西德: ['E', 'N', 'H'],
