@@ -40,6 +40,7 @@ export const CHANGE_LOG: ChangeGroup[] = [
       { type: 'feature', text: '新增「贝罗娜（Bellona）」与「瓦尔德里克斯（Baldrix / 人马）」两个原初世界周常 BOSS，均最多 3 人' },
       { type: 'feature', text: '贝罗娜可选 Easy / Normal / Hard；瓦尔德里克斯可选 Normal / Hard' },
       { type: 'improve', text: '车次不再填写或显示具体时间，时间沟通交给群聊；完成状态只保留「待打 / 已完成」' },
+      { type: 'improve', text: '界面改为蔚蓝档案风格：浅蓝背景、白色卡片、藏青 / 天蓝 / 亮黄配色与新的标题标志' },
     ],
   },
   {

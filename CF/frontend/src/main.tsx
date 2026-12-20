@@ -6,6 +6,7 @@ import { AuthProvider } from './components/AuthContext';
 import { ToastProvider } from './components/Toast';
 import { DeviceProvider } from './components/DeviceContext';
 import './styles/app.css';
+import './styles/ba-theme.css';
 
 // 语音相关的代码（livekit-client 体积很大，约 570KB）单独分包懒加载，
 // 没进过语音频道的人不需要下载它。

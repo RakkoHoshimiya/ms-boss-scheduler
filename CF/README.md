@@ -41,6 +41,20 @@ CF/
 └── frontend/                      完整前端源码
 ```
 
+## 界面风格
+
+前端视觉参考 [Tommhy0/ba-frontend-style](https://github.com/Tommhy0/ba-frontend-style)（MIT）的配色、按钮、弹窗、卡片与导航规范，采用浅蓝背景、白色卡片、藏青 / 天蓝 / 亮黄配色和 BA 风格标题标志。业务结构、路由、数据和操作流程保持不变。
+
+参考素材与许可保留在 `frontend/public/ba/` 与 `frontend/src/styles/ba/`。
+
+## 致谢
+
+- 前端界面风格、配色规范、背景/装饰素材与标题标志生成器来自
+  [Tommhy0/ba-frontend-style](https://github.com/Tommhy0/ba-frontend-style)（MIT）。
+  感谢该项目提供的设计与素材。许可文件保留在 `frontend/public/ba/LICENSE.txt`
+  与 `frontend/public/ba/brand/LICENSE.txt`。
+- 业务逻辑、数据模型与排班功能仍由本项目维护。
+
 ## 部署到 Cloudflare
 
 以下命令都在 `CF/` 目录执行。

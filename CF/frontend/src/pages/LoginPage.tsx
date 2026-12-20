@@ -33,9 +33,13 @@ export default function LoginPage() {
   return (
     <div className="login-wrap">
       <form className="card login-card" onSubmit={submit}>
-        <h1>🌟 GMSR BOSS 组队排班</h1>
+        <img
+          className="login-logo"
+          src={`${import.meta.env.BASE_URL}ba/brand/gmsr-title.png`}
+          alt="GMSR 组队排班"
+        />
         <p className="muted" style={{ marginTop: 0 }}>
-          请输入你的账号与密码登录。
+          国际服冒险岛 · 请输入你的账号与密码登录。
         </p>
         <label className="field">
           <span>用户名</span>
@@ -68,6 +72,12 @@ export default function LoginPage() {
           </button>
         </div>
         {user ? <p className="muted">当前已登录：{user.displayName}</p> : null}
+        <p className="ba-credit">
+          UI 风格参考{' '}
+          <a href="https://github.com/Tommhy0/ba-frontend-style" target="_blank" rel="noreferrer">
+            Tommhy0/ba-frontend-style
+          </a>
+        </p>
       </form>
     </div>
   );

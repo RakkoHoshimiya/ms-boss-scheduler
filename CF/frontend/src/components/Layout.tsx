@@ -96,11 +96,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <div className={`app-shell ${isMobile ? 'is-mobile' : 'is-desktop'}`}>
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <span className="logo nav-brand-mark"><NavIcon name="brand" /></span>
-          <div>
-            GMSR 组队排班
-            <small>国际服冒险岛</small>
-          </div>
+          <img
+            className="brand-logo"
+            src={`${import.meta.env.BASE_URL}ba/brand/gmsr-title.png`}
+            alt="GMSR 组队排班"
+          />
+          <small>国际服冒险岛</small>
         </div>
 
         <nav className="side-nav">
@@ -158,6 +159,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </button>
             </>
           )}
+          <a
+            className="ba-credit-link"
+            href="https://github.com/Tommhy0/ba-frontend-style"
+            target="_blank"
+            rel="noreferrer"
+          >
+            UI 风格：ba-frontend-style
+          </a>
         </div>
       </aside>
 
