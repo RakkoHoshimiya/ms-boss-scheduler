@@ -103,7 +103,7 @@ export default function NotesPage() {
     <input type="text" className="notes-search" aria-label="搜索便签" placeholder="搜索标题或攻略内容…" value={query} onChange={e => setQuery(e.target.value)} />
     {loading ? <p>正在加载便签…</p> : filtered.length === 0 ? <div className="notes-empty"><h2>{query ? '没有找到相关便签' : '新赛季，从第一张便签开始'}</h2><p>{query ? '换个关键词试试。' : '发布活动攻略、贴上图片，让大家少错过一份奖励。'}</p></div> : [true, false].map(pinned => {
       const group = filtered.filter(note => note.pinned === pinned);
-      return group.length > 0 && <section key={String(pinned)}><h2 className="notes-section">{pinned ? '📌 置顶必看' : '全部便签'} <small>{group.length}</small></h2><div className="notes-grid">{group.map(note => <button disabled={busy} className={`note-card ${note.pinned ? 'is-pinned' : ''}`} key={note.id} onClick={() => open(note.id)}><span className="note-tag">{note.pinned ? '置顶 · 重点提醒' : '攻略与提示'}</span><h3>{note.title}</h3><p>{noteSummary(note.content)}</p><footer><time>{new Date(note.updatedAt).toLocaleString('zh-CN')}</time><span>查看详情 ↗</span></footer></button>)}</div></section>;
+      return group.length > 0 && <section key={String(pinned)}><h2 className="notes-section">{pinned ? '置顶必看' : '全部便签'} <small>{group.length}</small></h2><div className="notes-grid">{group.map(note => <button disabled={busy} className={`note-card ${note.pinned ? 'is-pinned' : ''}`} key={note.id} onClick={() => open(note.id)}><span className="note-tag">{note.pinned ? '置顶 · 重点提醒' : '攻略与提示'}</span><h3>{note.title}</h3><p>{noteSummary(note.content)}</p><footer><time>{new Date(note.updatedAt).toLocaleString('zh-CN')}</time><span>查看详情 ↗</span></footer></button>)}</div></section>;
     })}
     {editing && <NoteEditor key={draft?.id ?? initial?.note.id ?? 'new'} initial={initial} draft={draft} onSaved={saved} onForked={editDraft} onClose={() => { void closeEditor(); }} />}
     {detail && !editing && <Modal title={detail.note.title} onClose={() => { if (!busy) setDetail(null); }} footer={<>
@@ -111,6 +111,6 @@ export default function NotesPage() {
       <button className="btn" disabled={busy} onClick={() => { const existing = drafts.find(value => value.noteId === detail.note.id); setDraft(existing); setInitial(detail); setEditing(true); }}>编辑</button>
       <button className="btn" disabled={busy} onClick={remove}>删除</button>
       <button className="btn primary" disabled={busy} onClick={() => setDetail(null)}>关闭</button>
-    </>}><p className="muted">{detail.note.pinned ? '📌 置顶 · ' : ''}更新于 {new Date(detail.note.updatedAt).toLocaleString('zh-CN')}</p><NoteBody detail={detail} /></Modal>}
+    </>}><p className="muted">{detail.note.pinned ? '置顶 · ' : ''}更新于 {new Date(detail.note.updatedAt).toLocaleString('zh-CN')}</p><NoteBody detail={detail} /></Modal>}
   </div>;
 }

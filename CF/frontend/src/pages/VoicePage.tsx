@@ -74,7 +74,7 @@ export default function VoicePage() {
 
       {!rtc.ok ? (
         <div className="card voice-rtc-warn">
-          <div className="card-title">⚠️ 当前浏览器无法语音</div>
+          <div className="card-title">当前浏览器无法语音</div>
           <p style={{ marginTop: 0 }}>{rtc.message}</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button className="btn small" onClick={() => setShowDetail((v) => !v)}>
@@ -122,7 +122,7 @@ export default function VoicePage() {
 
               <div className="voice-presence">
                 <span className={`voice-count ${count > 0 ? 'on' : ''}`}>
-                  {count > 0 ? `🔊 ${count} 人在线` : '暂无人在线'}
+                  {count > 0 ? `${count} 人在线` : '暂无人在线'}
                 </span>
                 {count > 0 ? (
                   <div className="voice-chips">
@@ -184,7 +184,7 @@ export default function VoicePage() {
                   {state?.audioBlocked && !state?.deafened ? (
                     <>
                       <button className="btn primary voice-unsilence" onClick={() => void resumeAudio()}>
-                        🔔 点这里开启声音
+                        点这里开启声音
                       </button>
                       <div className="voice-warn">
                         浏览器拦截了自动播放，所以你现在<strong>听不到别人说话</strong>。点上面的按钮即可开启。

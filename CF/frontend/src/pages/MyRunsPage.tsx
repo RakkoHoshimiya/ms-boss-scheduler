@@ -298,11 +298,11 @@ export default function MyRunsPage() {
                       <span className={`tag status-${item.status}`}>{statusLabel(item.status)}</span>
                     </header>
                     <div className="tile-time">
-                      🎮 我用 <strong>{item.characterJob}</strong>（{item.characterPower}M）上这趟车
+                      我用 <strong>{item.characterJob}</strong>（{item.characterPower}M）上这趟车
                     </div>
                     {item.comboMemberNames ? (
                       <div className="tile-time" title={item.comboMemberNames.join(' → ')}>
-                        🔗 要打全打：{item.comboMemberNames.join(' · ')}
+                        要打全打：{item.comboMemberNames.join(' · ')}
                       </div>
                     ) : null}
                     {full ? (
@@ -328,7 +328,7 @@ export default function MyRunsPage() {
                         </button>
                       ) : (
                         <button className="btn small primary" onClick={() => void mark(item.groupRunIds, 'DONE')}>
-                          {item.groupRunIds.length > 1 ? '✓ 整趟打完了' : '✓ 我打完了'}
+                          {item.groupRunIds.length > 1 ? '整趟打完了' : '我打完了'}
                         </button>
                       )}
                     </footer>

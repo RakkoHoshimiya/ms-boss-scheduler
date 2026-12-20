@@ -150,7 +150,7 @@ export default function PlayersPage() {
                           title={canEdit ? '点击编辑这个角色' : undefined}
                         >
                           <span className="job">
-                            {character.mainChar ? '★ ' : ''}
+                            {character.mainChar ? '主号 ' : ''}
                             {character.job}
                           </span>
                           <span className="power">{character.power}M</span>

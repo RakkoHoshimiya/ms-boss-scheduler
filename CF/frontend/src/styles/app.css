@@ -2143,7 +2143,7 @@ code.qq {
 
 /* 换位会造成「同一人两角色同车」的非法落点 */
 .slot-item.swap-conflict{border-color:#ff7b7b;background:rgba(255,123,123,.12);cursor:not-allowed}
-.slot-item.swap-conflict::after{content:"✕ 同一人不能两角色";margin-left:auto;font-size:11px;color:#ff7b7b;font-weight:700;white-space:nowrap;padding-left:6px}
+.slot-item.swap-conflict::after{content:"同一人不能两角色";margin-left:auto;font-size:11px;color:#ff7b7b;font-weight:700;white-space:nowrap;padding-left:6px}
 
 /* ============ 侧栏常驻语音面板 ============ */
 .voice-widget {
@@ -2753,7 +2753,7 @@ code.qq {
 }
 
 /* ============ 语音频道：成员的闭麦 / 静音标识 ============ */
-/* 闭麦的成员整体变暗，配合 🔇 一眼看出「他现在说不了话」 */
+/* 闭麦的成员整体变暗，一眼看出「他现在说不了话」 */
 .voice-chip.is-muted {
   opacity: 0.62;
   border-style: dashed;

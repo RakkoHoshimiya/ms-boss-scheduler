@@ -188,7 +188,7 @@ export default function RunsTablePage() {
         </button>
         {canSchedule ? (
           <Link className="btn" to="/bosses">
-            🐉 boss排班
+            boss排班
           </Link>
         ) : null}
         {loading ? <span className="muted">加载中…</span> : null}
@@ -259,7 +259,7 @@ export default function RunsTablePage() {
                           </button>
                         ) : (
                           <button className="btn small primary" onClick={() => markStatus(run, 'DONE')}>
-                            {canEdit ? '✓ 已完成' : '✓ 我打完了'}
+                            {canEdit ? '已完成' : '我打完了'}
                           </button>
                         )
                       ) : null}
@@ -324,7 +324,7 @@ export default function RunsTablePage() {
                               </button>
                             ) : (
                               <button className="btn small primary" onClick={() => markStatus(run, 'DONE')}>
-                                {canEdit ? '✓ 已完成' : '✓ 我打完了'}
+                                {canEdit ? '已完成' : '我打完了'}
                               </button>
                             )
                           ) : (

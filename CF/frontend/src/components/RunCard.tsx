@@ -92,7 +92,7 @@ export default function RunCard({ run, mine, canEdit, canMark, onStatus, onEdite
             </button>
           ) : (
             <button className="btn small primary" disabled={busy} onClick={() => mark('DONE')}>
-              ✓ 标记已完成
+              标记已完成
             </button>
           )
         ) : (

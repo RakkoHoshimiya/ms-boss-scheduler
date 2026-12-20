@@ -156,7 +156,7 @@ export default function MyCharactersPage() {
                         <strong>{character.job}</strong>
                       </td>
                       <td>{character.power}M</td>
-                      <td>{character.mainChar ? '★ 主号' : <span className="muted">—</span>}</td>
+                      <td>{character.mainChar ? '主号' : <span className="muted">—</span>}</td>
                       <td>{character.note ? character.note : <span className="muted">—</span>}</td>
                       <td>
                         <div style={{ display: 'flex', gap: 6 }}>

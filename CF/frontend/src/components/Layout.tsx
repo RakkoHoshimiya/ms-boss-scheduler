@@ -236,7 +236,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </nav>
         {showPasswordBanner && !forcePassword ? (
           <div className="notice">
-            ⚠️ 你的密码尚未设置，为了账号安全请尽快
+            注意：你的密码尚未设置，为了账号安全请尽快
             <button className="link" onClick={() => setForcePassword(true)}>
               修改密码
             </button>

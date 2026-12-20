@@ -1,4 +1,4 @@
-/** BOSS 小头像：以 public/boss-icons/{iconKey}.png 为图，缺图时回退成 🐉。 */
+/** BOSS 小头像：以 public/boss-icons/{iconKey}.png 为图，缺图时回退成名字首字。 */
 export default function BossIcon({
   iconKey,
   name,
@@ -11,7 +11,7 @@ export default function BossIcon({
   if (!iconKey) {
     return (
       <span className="boss-icon fallback" style={{ width: size, height: size }} title={name}>
-        🐉
+        {name?.trim().slice(0, 1) || 'B'}
       </span>
     );
   }

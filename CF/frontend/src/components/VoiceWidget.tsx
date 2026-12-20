@@ -26,10 +26,10 @@ export default function VoiceWidget() {
       <div className="vw-head">
         <span className={`vw-dot ${state.micMuted ? 'muted' : 'live'}`} />
         <button className="vw-name" onClick={() => navigate('/voice')} title="回到语音频道页">
-          🎙️ {state.roomName}
+          {state.roomName}
         </button>
         <button className="vw-close" onClick={() => void leave()} title="退出语音">
-          ✕
+          关闭
         </button>
       </div>
 
@@ -41,7 +41,7 @@ export default function VoiceWidget() {
 
       {state.audioBlocked && !state.deafened ? (
         <button className="btn small primary vw-unblock" onClick={() => void resumeAudio()}>
-          🔔 点这里开启声音
+          点这里开启声音
         </button>
       ) : null}
 
