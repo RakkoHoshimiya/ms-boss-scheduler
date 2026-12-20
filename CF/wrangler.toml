@@ -14,4 +14,5 @@ database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 
 # 非敏感环境变量可写在这里；密码/密钥请用 `wrangler pages secret put` 设置。
 [vars]
-GMSR_VOICE_ENABLED = "false"
+# LiveKit 语音；未配置 API Key/Secret/WS URL 时，后端仍会判定为未开通。
+GMSR_VOICE_ENABLED = "true"
