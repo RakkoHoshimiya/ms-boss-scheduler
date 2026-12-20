@@ -41,6 +41,7 @@ export const CHANGE_LOG: ChangeGroup[] = [
       { type: 'feature', text: '贝罗娜可选 Easy / Normal / Hard；瓦尔德里克斯可选 Normal / Hard' },
       { type: 'improve', text: '车次不再填写或显示具体时间，时间沟通交给群聊；完成状态只保留「待打 / 已完成」' },
       { type: 'improve', text: '界面改为蔚蓝档案风格：浅蓝背景、白色卡片、藏青 / 天蓝 / 亮黄配色与新的标题标志' },
+      { type: 'feature', text: '车次一览表登录玩家默认只显示自己参加的车次，工具栏可一键切换查看全部车次' },
     ],
   },
   {

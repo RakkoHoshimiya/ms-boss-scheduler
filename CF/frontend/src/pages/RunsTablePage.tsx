@@ -1,5 +1,5 @@
 import { usePageSync } from '../hooks/usePageSync';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
 import type { BossView, RunView } from '../api/types';
 import { Link } from 'react-router-dom';
@@ -31,16 +31,24 @@ export default function RunsTablePage() {
   } | null>(null);
   const [myRunIds, setMyRunIds] = useState<number[]>([]);
   const [marking, setMarking] = useState(false);
+  /** 登录玩家默认只看自己参加的车次；点击工具栏按钮可切换为全部车次。 */
+  const [onlyMine, setOnlyMine] = useState(Boolean(user?.playerId));
+  const lastUserKey = useRef('');
   const syncNotice = usePageSync(async () => {
     const [nextRuns, nextBosses, reset, mine] = await Promise.all([api.runs(), api.bosses(), api.statusReset(), user?.playerId ? api.playerRuns(user.playerId) : Promise.resolve([])]);
     return () => { setRuns(nextRuns); setBosses(nextBosses); setResetInfo(reset); setMyRunIds(mine.map(item => item.runId)); };
   }, marking, String(user?.id ?? 'public'));
   const load = () => {
     setLoading(true);
-    Promise.all([api.runs(), api.bosses()])
-      .then(([runList, bossList]) => {
+    Promise.all([
+      api.runs(),
+      api.bosses(),
+      user?.playerId ? api.playerRuns(user.playerId) : Promise.resolve([]),
+    ])
+      .then(([runList, bossList, mine]) => {
         setRuns(runList);
         setBosses(bossList);
+        setMyRunIds(mine.map((item) => item.runId));
       })
       .catch((error) => notify(error instanceof Error ? error.message : '加载失败', 'error'))
       .finally(() => setLoading(false));
@@ -52,6 +60,11 @@ export default function RunsTablePage() {
   }, []);
 
   useEffect(() => {
+    const key = user ? `${user.id}:${user.playerId ?? ''}` : 'guest';
+    if (lastUserKey.current !== key) {
+      lastUserKey.current = key;
+      setOnlyMine(Boolean(user?.playerId));
+    }
     if (!user?.playerId) {
       setMyRunIds([]);
       return;
@@ -60,7 +73,7 @@ export default function RunsTablePage() {
       .playerRuns(user.playerId)
       .then((list) => setMyRunIds(list.map((item) => item.runId)))
       .catch(() => setMyRunIds([]));
-  }, [user?.playerId]);
+  }, [user?.id, user?.playerId]);
 
   const myRuns = useMemo(() => new Set(myRunIds), [myRunIds]);
 
@@ -89,6 +102,7 @@ export default function RunsTablePage() {
       }
       const bossRuns = runs
         .filter((run) => run.bossId === primaryBossId)
+        .filter((run) => !onlyMine || myRuns.has(run.id))
         .filter((run) => {
           if (!text) {
             return true;
@@ -110,7 +124,7 @@ export default function RunsTablePage() {
       }
     }
     return result;
-  }, [displayBosses, runs, groupFilter, bossFilter, keyword]);
+  }, [displayBosses, runs, groupFilter, bossFilter, keyword, onlyMine, myRuns]);
 
   const groups = useMemo(() => Array.from(new Set(bosses.map((boss) => boss.groupName))), [bosses]);
 
@@ -183,6 +197,19 @@ export default function RunsTablePage() {
           onChange={(e) => setKeyword(e.target.value)}
           style={{ maxWidth: 260 }}
         />
+        {user?.playerId ? (
+          <>
+            {onlyMine ? <span className="tag mine-tag">仅我参加</span> : null}
+            <button
+              className={`btn${onlyMine ? ' primary' : ''}`}
+              aria-pressed={onlyMine}
+              title={onlyMine ? '当前只显示我参加的车次，点击查看全部车次' : '当前显示全部车次，点击只看我参加的车次'}
+              onClick={() => setOnlyMine((value) => !value)}
+            >
+              {onlyMine ? '查看全部车次' : '只看我参加的'}
+            </button>
+          </>
+        ) : null}
         <button className="btn" onClick={() => load()}>
           刷新
         </button>
@@ -342,7 +369,11 @@ export default function RunsTablePage() {
         </div>
       ))}
 
-      {blocks.length === 0 && !loading ? <p className="muted">没有匹配的车次。</p> : null}
+      {blocks.length === 0 && !loading ? (
+        <p className="muted">
+          {onlyMine ? '你还没有参加任何车次。' : '没有匹配的车次。'}
+        </p>
+      ) : null}
 
     </div>
   );
