@@ -933,3 +933,10 @@ option { background: #fff; color: var(--ba-ink); }
   text-align: center;
 }
 .ba-credit a { color: #12658f; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- readable power values on light cards ---------- */
+.slot-item .pw,
+.tile-members .pw {
+  color: var(--ba-navy);
+  font-weight: 700;
+}
