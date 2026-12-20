@@ -1,0 +1,21 @@
+{
+  "name": "gmsr-scheduler-cf",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build:web": "npm --prefix frontend ci --no-audit --no-fund && npm --prefix frontend run build",
+    "build": "npm run build:web",
+    "dev": "wrangler pages dev frontend/dist",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply gmsr-scheduler --local",
+    "db:migrate:remote": "wrangler d1 migrations apply gmsr-scheduler --remote",
+    "deploy": "npm run build:web && wrangler pages deploy frontend/dist --project-name gmsr-scheduler --branch main",
+    "deploy:preview": "npm run build:web && wrangler pages deploy frontend/dist --project-name gmsr-scheduler"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^5.6.3",
+    "wrangler": "^4.176.0"
+  }
+}

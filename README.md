@@ -1,5 +1,9 @@
 # GMSR BOSS 组队排班系统
 
+> **当前开发基线：`CF/` 下的 Cloudflare Pages + Functions + D1 版。**
+> `backend/` 与 `frontend/` 为旧 Spring Boot 版参考；旧版种子数据已清空。
+> 新部署与后续开发请以 [`CF/README.md`](CF/README.md) 为准。
+
 冒险岛（GMSR）固定队排班与席位编排工具。核心是「一趟车上谁能上、上什么角色、还差几个人」，
 以及融合车（多个 BOSS 必须凑同一批人打）的一致性约束。
 
@@ -446,7 +450,7 @@ backend/
   src/main/resources/
     application.yml          配置（全部走环境变量）
     db/migration/V*.sql      Flyway 迁移，表结构的唯一来源
-    seed/seed-data.json      初始 BOSS 与阵容数据
+    seed/                     旧版种子数据（已清空，基线不包含）
 frontend/
   src/pages/        页面
   src/components/   组件

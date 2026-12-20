@@ -10,7 +10,7 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 const BACKEND = process.argv[2] ?? 'https://<YOUR_SERVER_IP>:4433';
 const distDir = path.resolve('dist');
 const ADMIN = { username: 'admin', password: '<ADMIN_PASSWORD>' };
-// 专用冒烟测试账号（管理员建的，绑定玩家「群友O」）。
+// 专用冒烟测试账号（管理员建的，绑定一个测试玩家）。
 // 不要用真人账号：群友会自己改密码，测试会莫名其妙失败。
 const PLAYER = { username: 'smoke', password: process.env.GMSR_SMOKE_PASSWORD ?? 'smoke@2026' };
 

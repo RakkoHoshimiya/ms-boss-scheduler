@@ -1,0 +1,17 @@
+# Cloudflare Pages + Pages Functions + D1
+name = "gmsr-scheduler"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "frontend/dist"
+
+# D1：部署前用 `wrangler d1 create gmsr-scheduler` 创建，并把下面的 id 换成真实 id。
+[[d1_databases]]
+binding = "DB"
+database_name = "gmsr-scheduler"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# 注意：Pages 项目的 wrangler.toml 不支持 [otlp]（部署校验会拒绝）。
+# 当前没有 agent 入口；未来若新增独立 Worker agent，请参考 wrangler.worker.example.toml。
+
+# 非敏感环境变量可写在这里；密码/密钥请用 `wrangler pages secret put` 设置。
+[vars]
+GMSR_VOICE_ENABLED = "false"

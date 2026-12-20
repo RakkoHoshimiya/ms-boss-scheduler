@@ -1,0 +1,10 @@
+# 本地开发用（复制为 .dev.vars，不要提交）
+GMSR_ADMIN_USER=admin
+GMSR_ADMIN_PASSWORD=change-me
+GMSR_PLAYER_PASSWORD=change-me-too
+GMSR_CORS=http://localhost:5173
+GMSR_VOICE_ENABLED=false
+# GMSR_VOICE_API_KEY=
+# GMSR_VOICE_API_SECRET=
+# GMSR_VOICE_WS_URL=wss://livekit.example.com/rtc
+# GMSR_VOICE_HTTP_BASE=https://livekit.example.com

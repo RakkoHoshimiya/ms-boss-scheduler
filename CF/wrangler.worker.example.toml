@@ -1,0 +1,7 @@
+# 仅在未来新增独立 Worker（agent）时使用；Pages 项目请勿直接套用。
+# 当前项目没有 agent 框架/模型调用入口，因此不做框架埋点，也不记录 payload。
+name = "gmsr-scheduler-agent"
+compatibility_date = "2026-01-01"
+
+[otlp]
+binding = "OTLP"
