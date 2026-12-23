@@ -1,5 +1,5 @@
 /** BOSS 小头像：以 public/boss-icons/{iconKey}.png 为图，缺图时回退成名字首字。 */
-const ICON_VERSION = '20261223';
+const ICON_VERSION = '20261223-highres';
 export default function BossIcon({
   iconKey,
   name,

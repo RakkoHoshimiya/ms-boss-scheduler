@@ -48,6 +48,8 @@ CF/
 
 参考素材与许可保留在 `frontend/public/ba/` 与 `frontend/src/styles/ba/`。
 
+BOSS 头像素材来自 [MS Upgrade Tracker](https://gms-upgrade-tracker.vercel.app/boss)。如需在本项目外再利用这些图像，请以素材源站的许可为准。
+
 ## 致谢
 
 - 前端界面风格、配色规范、背景/装饰素材与标题标志生成器来自

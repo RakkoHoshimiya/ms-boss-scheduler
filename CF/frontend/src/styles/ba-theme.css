@@ -940,3 +940,22 @@ option { background: #fff; color: var(--ba-ink); }
   color: var(--ba-navy);
   font-weight: 700;
 }
+
+/* ---------- high-resolution boss artwork from MS Upgrade Tracker ---------- */
+.boss-icon {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  image-rendering: auto;
+}
+.boss-card-icon .boss-icon,
+.tile-head .boss-icon,
+.card-title .boss-icon {
+  image-rendering: auto;
+}
+.boss-icon.fallback {
+  background: #eaf7ff;
+  border: 1px solid #cfe3f0;
+  border-radius: 6px;
+}
