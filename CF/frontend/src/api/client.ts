@@ -1,5 +1,6 @@
 import { createNoteBlobCache, type DownloadProgress } from '../features/note-blob-cache';
 import type {
+  BoardData,
   BossView,
   CharacterView,
   GroupView,
@@ -9,6 +10,7 @@ import type {
   PlayerRunView,
   PlayerView,
   RunView,
+  StatusResetInfo,
   UserView,
   VoiceRooms,
   VoiceToken,
@@ -20,6 +22,8 @@ const REFRESH_KEY = 'gmsr.refresh';
 const noteBlobs = createNoteBlobCache();
 let observedToken = localStorage.getItem(TOKEN_KEY);
 let authSessionVersion = 0;
+/** 同一时刻相同的 GET 只发一次请求；慢网络下避免页面与自动同步重复拉取。 */
+const inflight = new Map<string, Promise<unknown>>();
 
 export function getToken(): string | null {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -205,6 +209,19 @@ async function request<T>(path: string, options: RequestInit = {}, retried = fal
   return payload as T;
 }
 
+/** 合并同一时刻重复的 GET，避免页面首屏与自动同步各发一遍。 */
+function dedupe<T>(key: string, make: () => Promise<T>): Promise<T> {
+  const session = getAuthSessionVersion();
+  const fullKey = `${session}:${key}`;
+  const existing = inflight.get(fullKey);
+  if (existing) return existing as Promise<T>;
+  const task = make();
+  inflight.set(fullKey, task);
+  const cleanup = () => { if (inflight.get(fullKey) === task) inflight.delete(fullKey); };
+  task.then(cleanup, cleanup);
+  return task;
+}
+
 function safeParse(text: string): Record<string, unknown> | null {
   try {
     return JSON.parse(text) as Record<string, unknown>;
@@ -244,7 +261,7 @@ export const api = {
 
   overview: () => request<Overview>('/stats/overview'),
 
-  players: () => request<PlayerView[]>('/players'),
+  players: () => dedupe('players', () => request<PlayerView[]>('/players')),
   createPlayer: (body: { nickname: string; qq?: string | null; remark?: string; sortOrder?: number }) =>
     request<PlayerView>('/players', { method: 'POST', body: JSON.stringify(body) }),
   updatePlayer: (id: number, body: {
@@ -275,8 +292,8 @@ export const api = {
   ) => request<CharacterView>(`/me/characters/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteMyCharacter: (id: number) => request<void>(`/me/characters/${id}`, { method: 'DELETE' }),
 
-  groups: () => request<GroupView[]>('/boss-groups'),
-  bosses: () => request<BossView[]>('/bosses'),
+  groups: () => dedupe('groups', () => request<GroupView[]>('/boss-groups')),
+  bosses: () => dedupe('bosses', () => request<BossView[]>('/bosses')),
   createGroup: (body: { name: string; sortOrder?: number; note?: string }) =>
     request<GroupView>('/boss-groups', { method: 'POST', body: JSON.stringify(body) }),
   updateGroup: (id: number, body: { name: string; sortOrder?: number; note?: string }) =>
@@ -311,15 +328,11 @@ export const api = {
   ) => request<BossView>(`/bosses/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteBoss: (id: number) => request<void>(`/bosses/${id}`, { method: 'DELETE' }),
 
-  runs: () => request<RunView[]>('/runs'),
+  /** 车次一览 / 我的车次首屏数据（runs + bosses + reset + 我的车次） */
+  board: () => dedupe('board', () => request<BoardData>('/board')),
+  runs: () => dedupe('runs', () => request<RunView[]>('/runs')),
   /** 完成状态的重置时间（上次 / 下次） */
-  statusReset: () =>
-    request<{
-      lastResetAt?: string | null;
-      nextResetAt?: string;
-      lastMonthlyResetAt?: string | null;
-      nextMonthlyResetAt?: string;
-    }>('/status-reset'),
+  statusReset: () => dedupe('statusReset', () => request<StatusResetInfo>('/status-reset')),
   createRun: (body: {
     bossId: number;
     tier?: string;
@@ -366,7 +379,7 @@ export const api = {
     }),
   replaceMembers: (runId: number, members: Array<{ characterId: number; role?: string; status?: string; note?: string }>) =>
     request<RunView>(`/runs/${runId}/members`, { method: 'PUT', body: JSON.stringify({ members }) }),
-  playerRuns: (playerId: number) => request<PlayerRunView[]>(`/players/${playerId}/runs`),
+  playerRuns: (playerId: number) => dedupe(`playerRuns:${playerId}`, () => request<PlayerRunView[]>(`/players/${playerId}/runs`)),
 
   users: () => request<UserView[]>('/admin/users'),
   createUser: (body: {

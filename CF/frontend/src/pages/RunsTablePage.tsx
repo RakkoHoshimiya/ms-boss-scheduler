@@ -1,7 +1,7 @@
 import { usePageSync } from '../hooks/usePageSync';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
-import type { BossView, RunView } from '../api/types';
+import type { BossView, RunView, StatusResetInfo } from '../api/types';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../components/AuthContext';
 import { useDevice } from '../components/DeviceContext';
@@ -23,32 +23,31 @@ export default function RunsTablePage() {
   const [keyword, setKeyword] = useState('');
   const [loading, setLoading] = useState(true);
   /** 完成状态的重置时间（上次 / 下次），用于顶部说明 */
-  const [resetInfo, setResetInfo] = useState<{
-    lastResetAt?: string | null;
-    nextResetAt?: string;
-    lastMonthlyResetAt?: string | null;
-    nextMonthlyResetAt?: string;
-  } | null>(null);
+  const [resetInfo, setResetInfo] = useState<StatusResetInfo | null>(null);
   const [myRunIds, setMyRunIds] = useState<number[]>([]);
   const [marking, setMarking] = useState(false);
   /** 登录玩家默认只看自己参加的车次；点击工具栏按钮可切换为全部车次。 */
   const [onlyMine, setOnlyMine] = useState(Boolean(user?.playerId));
-  const lastUserKey = useRef('');
+  const loadedUserKey = useRef<string | null>(null);
+  const userKey = user ? `${user.id}:${user.playerId ?? ''}` : 'guest';
   const syncNotice = usePageSync(async () => {
-    const [nextRuns, nextBosses, reset, mine] = await Promise.all([api.runs(), api.bosses(), api.statusReset(), user?.playerId ? api.playerRuns(user.playerId) : Promise.resolve([])]);
-    return () => { setRuns(nextRuns); setBosses(nextBosses); setResetInfo(reset); setMyRunIds(mine.map(item => item.runId)); };
+    const board = await api.board();
+    return () => {
+      setRuns(board.runs);
+      setBosses(board.bosses);
+      setResetInfo(board.resetInfo);
+      setMyRunIds(board.myRuns.map((item) => item.runId));
+    };
   }, marking, String(user?.id ?? 'public'));
   const load = () => {
     setLoading(true);
-    Promise.all([
-      api.runs(),
-      api.bosses(),
-      user?.playerId ? api.playerRuns(user.playerId) : Promise.resolve([]),
-    ])
-      .then(([runList, bossList, mine]) => {
-        setRuns(runList);
-        setBosses(bossList);
-        setMyRunIds(mine.map((item) => item.runId));
+    api
+      .board()
+      .then((board) => {
+        setRuns(board.runs);
+        setBosses(board.bosses);
+        setResetInfo(board.resetInfo);
+        setMyRunIds(board.myRuns.map((item) => item.runId));
       })
       .catch((error) => notify(error instanceof Error ? error.message : '加载失败', 'error'))
       .finally(() => setLoading(false));
@@ -56,24 +55,20 @@ export default function RunsTablePage() {
 
   useEffect(() => {
     load();
-    api.statusReset().then(setResetInfo).catch(() => setResetInfo(null));
   }, []);
 
   useEffect(() => {
-    const key = user ? `${user.id}:${user.playerId ?? ''}` : 'guest';
-    if (lastUserKey.current !== key) {
-      lastUserKey.current = key;
+    // 首次挂载由上面的 load() 处理；这里只处理登录账号/绑定群友在页面存活期间发生变化。
+    if (loadedUserKey.current === null) {
+      loadedUserKey.current = userKey;
       setOnlyMine(Boolean(user?.playerId));
-    }
-    if (!user?.playerId) {
-      setMyRunIds([]);
       return;
     }
-    api
-      .playerRuns(user.playerId)
-      .then((list) => setMyRunIds(list.map((item) => item.runId)))
-      .catch(() => setMyRunIds([]));
-  }, [user?.id, user?.playerId]);
+    if (loadedUserKey.current === userKey) return;
+    loadedUserKey.current = userKey;
+    setOnlyMine(Boolean(user?.playerId));
+    load();
+  }, [userKey]);
 
   const myRuns = useMemo(() => new Set(myRunIds), [myRunIds]);
 

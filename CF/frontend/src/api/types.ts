@@ -132,6 +132,22 @@ export interface RunView {
   members: MemberView[];
 }
 
+export interface StatusResetInfo {
+  lastResetAt?: string | null;
+  nextResetAt?: string;
+  lastMonthlyResetAt?: string | null;
+  nextMonthlyResetAt?: string;
+}
+
+/** 车次一览 / 我的车次共用的首屏数据：一次请求取齐，减少慢网络下的往返次数。 */
+export interface BoardData {
+  runs: RunView[];
+  bosses: BossView[];
+  resetInfo: StatusResetInfo;
+  /** 当前登录玩家参加的车次；未登录或未绑定群友时为空 */
+  myRuns: PlayerRunView[];
+}
+
 export interface GroupProgress {
   groupId: number;
   groupName: string;

@@ -88,7 +88,7 @@ import {
   uploadNoteAttachment,
 } from './handlers/notes';
 import { voiceRooms, voiceToken } from './handlers/voice';
-import { manualResetStatus, maybeResetStatus, statusResetInfo } from './status-reset';
+import { manualResetStatus, maybeResetStatus, resetInfoFromMarkers, statusResetInfo } from './status-reset';
 
 const MUST_CHANGE_ALLOWED = new Set([
   'POST /api/auth/login',
@@ -236,6 +236,7 @@ function publicCacheKey(request: Request, method: string): Request | null {
     ))
     || (parts[1] === 'boss-groups' && parts.length === 2)
     || (parts[1] === 'status-reset' && parts.length === 2)
+    || (parts[1] === 'board' && parts.length === 2)
   );
   if (!publicPath) return null;
   // 忽略 query string，避免用随机查询参数绕过缓存。
@@ -338,6 +339,15 @@ async function route(request: Request, env: Env): Promise<Response> {
   }
   if (method === 'GET' && p[0] === 'status-reset' && p.length === 1) {
     return json(await statusResetInfo(env));
+  }
+  if (method === 'GET' && p[0] === 'board' && p.length === 1) {
+    const markers = await maybeResetStatus(env);
+    const [runs, bosses, myRuns] = await Promise.all([
+      listRuns(env),
+      listBosses(env),
+      user?.playerId ? playerRuns(env, user.playerId) : Promise.resolve([]),
+    ]);
+    return json({ runs, bosses, resetInfo: resetInfoFromMarkers(markers), myRuns });
   }
   if (method === 'POST' && p[0] === 'auth' && p[1] === 'login' && p.length === 2) {
     return json(await login(env, request));

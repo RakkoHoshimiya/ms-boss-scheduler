@@ -22,8 +22,13 @@ export default function MyRunsPage() {
 
   const [marking, setMarking] = useState(false);
   const syncNotice = usePageSync(async () => {
-    const [mine, all, bossList, playerList] = await Promise.all([user?.playerId ? api.playerRuns(user.playerId) : Promise.resolve([]), api.runs(), api.bosses(), api.players()]);
-    return () => { setMyRuns(mine); setRuns(all); setBosses(bossList); setPlayers(playerList); };
+    const [board, playerList] = await Promise.all([api.board(), api.players()]);
+    return () => {
+      setMyRuns(board.myRuns);
+      setRuns(board.runs);
+      setBosses(board.bosses);
+      setPlayers(playerList);
+    };
   }, marking, String(user?.id ?? 'public'));
   const load = () => {
     if (!user?.playerId) {
@@ -32,11 +37,12 @@ export default function MyRunsPage() {
       return;
     }
     setLoading(true);
-    Promise.all([api.playerRuns(user.playerId), api.runs(), api.bosses()])
-      .then(([mine, all, bossList]) => {
-        setMyRuns(mine);
-        setRuns(all);
-        setBosses(bossList);
+    Promise.all([api.board(), api.players()])
+      .then(([board, playerList]) => {
+        setMyRuns(board.myRuns);
+        setRuns(board.runs);
+        setBosses(board.bosses);
+        setPlayers(playerList);
       })
       .catch((error) => notify(error instanceof Error ? error.message : '加载失败', 'error'))
       .finally(() => setLoading(false));
@@ -45,13 +51,6 @@ export default function MyRunsPage() {
   useEffect(() => {
     load();
   }, [user?.playerId]);
-
-  useEffect(() => {
-    api
-      .players()
-      .then(setPlayers)
-      .catch(() => setPlayers([]));
-  }, []);
 
   const runById = useMemo(() => new Map(runs.map((run) => [run.id, run])), [runs]);
 

@@ -6,13 +6,13 @@ export function usePageSync(prepare: () => Promise<() => void>, blocked = false,
   const [status, setStatus] = useState<'idle' | 'syncing' | 'deferred' | 'error'>('idle');
   const retry = useRef<() => void>(() => undefined);
   useEffect(() => {
-    let disposed = false, running = false, deferred = false, epoch = 0, lastStart = 0;
+    let disposed = false, running = false, deferred = false, epoch = 0, lastStart = Date.now();
     const protectedEdit = () => current.current.blocked || Boolean(document.querySelector('.modal'));
     const defer = () => { deferred = true; setStatus('deferred'); };
     async function sync(force = false) {
       if (disposed || document.visibilityState === 'hidden' || running) return;
       if (protectedEdit()) { defer(); return; }
-      if (!force && Date.now() - lastStart < 1000) return;
+      if (!force && Date.now() - lastStart < 5000) return;
       lastStart = Date.now(); running = true; deferred = false; setStatus('syncing');
       const started = epoch;
       try {
