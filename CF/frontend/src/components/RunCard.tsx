@@ -66,7 +66,6 @@ export default function RunCard({ run, mine, canEdit, canMark, onStatus, onEdite
           <li key={member.id} title={memberTooltip(member)}>
             <span className="nm">{member.playerNickname}</span>
             <span className="jb">{member.job}</span>
-            {member.mainChar ? <span className="tag main-tag">主号</span> : null}
             <span className="pw">{member.power}M</span>
             {member.status !== 'CONFIRMED' ? (
               <span className="tag">{member.status === 'ABSENT' ? '请假' : '待定'}</span>

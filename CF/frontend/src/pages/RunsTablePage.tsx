@@ -259,7 +259,6 @@ export default function RunsTablePage() {
                       {run.members.map((member) => (
                         <span className="member-chip" key={member.id} title={memberTooltip(member)}>
                           <strong>{member.playerNickname}</strong> {member.job}
-                          {member.mainChar ? <span className="tag main-tag">主号</span> : null}
                           <span className="muted"> {member.power}M</span>
                           {member.status !== 'CONFIRMED' ? (
                             <span className="tag">{memberStatusLabel(member.status)}</span>
@@ -317,7 +316,6 @@ export default function RunsTablePage() {
                           {run.members.map((member) => (
                             <span className="member-chip" key={member.id} title={memberTooltip(member)}>
                               <strong>{member.playerNickname}</strong> {member.job}
-                              {member.mainChar ? <span className="tag main-tag">主号</span> : null}
                               <span className="muted"> {member.power}M</span>
                               {member.status !== 'CONFIRMED' ? (
                                 <span className="tag">{memberStatusLabel(member.status)}</span>

@@ -1042,7 +1042,6 @@ export default function BossSchedulePage() {
                   job: character.job,
                   power: character.power,
                   characterNote: character.note,
-                  mainChar: character.mainChar,
                 })}
                 draggable
                 onClick={

@@ -342,7 +342,6 @@ body {
 .tag.tier-NONE { background: #f3f8fc; color: var(--ba-muted); border-color: #d6e7f2; }
 .tag.status-PLANNED { background: #eef7ff; color: var(--ba-navy); border-color: #bfe1f3; }
 .tag.status-DONE { background: #effaf5; color: #127a5c; border-color: #a8dfc9; }
-.tag.main-tag { background: var(--ba-yellow); color: var(--ba-navy); border-color: #e6c34a; }
 .tag.mine-tag { background: var(--ba-cyan); color: var(--ba-navy); border-color: #5bc4ea; }
 
 /* ---------- forms ---------- */

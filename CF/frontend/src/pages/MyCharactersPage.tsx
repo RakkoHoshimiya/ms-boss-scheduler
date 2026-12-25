@@ -143,7 +143,6 @@ export default function MyCharactersPage() {
                     <th style={{ width: 70 }}>#</th>
                     <th style={{ width: 200 }}>职业</th>
                     <th style={{ width: 150 }}>战力（M / Million）</th>
-                    <th style={{ width: 110 }}>主号</th>
                     <th title="填了备注后，在车次卡片 / 车次一览表里把鼠标停在你的角色上就会显示">备注（悬停角色时显示）</th>
                     <th style={{ width: 150 }}>操作</th>
                   </tr>
@@ -156,7 +155,6 @@ export default function MyCharactersPage() {
                         <strong>{character.job}</strong>
                       </td>
                       <td>{character.power}M</td>
-                      <td>{character.mainChar ? '主号' : <span className="muted">—</span>}</td>
                       <td>{character.note ? character.note : <span className="muted">—</span>}</td>
                       <td>
                         <div style={{ display: 'flex', gap: 6 }}>
@@ -208,7 +206,6 @@ function CharacterForm({
   const { notify } = useToast();
   const [job, setJob] = useState(initial?.job ?? '');
   const [power, setPower] = useState(initial ? String(initial.power) : '');
-  const [mainChar, setMainChar] = useState(initial?.mainChar ?? false);
   const [note, setNote] = useState(initial?.note ?? '');
   const [busy, setBusy] = useState(false);
 
@@ -216,7 +213,7 @@ function CharacterForm({
     event.preventDefault();
     setBusy(true);
     try {
-      const body = { job: job.trim(), power: Number(power) || 0, mainChar, note };
+      const body = { job: job.trim(), power: Number(power) || 0, note };
       if (initial) {
         await api.updateMyCharacter(initial.id, body);
       } else {
@@ -276,15 +273,6 @@ function CharacterForm({
         <label className="field">
           <span>备注（可选）</span>
           <input type="text" value={note ?? ''} onChange={(e) => setNote(e.target.value)} />
-        </label>
-        <label className="field" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <input
-            type="checkbox"
-            checked={mainChar}
-            onChange={(e) => setMainChar(e.target.checked)}
-            style={{ width: 'auto' }}
-          />
-          <span style={{ margin: 0 }}>这是我的主号</span>
         </label>
       </form>
     </Modal>

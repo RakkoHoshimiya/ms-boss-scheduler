@@ -34,6 +34,14 @@ export const CHANGE_TYPE_LABEL: Record<ChangeType, string> = {
 
 export const CHANGE_LOG: ChangeGroup[] = [
   {
+    date: '12/25',
+    title: '访问速度优化与角色标识精简',
+    entries: [
+      { type: 'improve', text: '车次一览 / 我的车次首屏数据合并为一次请求，BOSS 头像改用更小的 WebP，弱网加载更快' },
+      { type: 'improve', text: '去掉角色「主号」标识与设置项，角色列表、车次和悬停提示不再标注主号' },
+    ],
+  },
+  {
     date: '12/20',
     title: '新增原初世界周常 BOSS',
     entries: [
@@ -278,7 +286,7 @@ export const CHANGE_LOG: ChangeGroup[] = [
       { type: 'improve', text: '每个 BOSS 配置了官方图标与专属难度清单' },
       { type: 'improve', text: '战力单位统一为 M（Million）' },
       { type: 'improve', text: '周期标签显示当前 BOSS + 难度的真实趟数' },
-      { type: 'improve', text: '鼠标悬停角色可看到备注与主号标记' },
+      { type: 'improve', text: '鼠标悬停角色可看到备注' },
       { type: 'feature', text: '新增更新记录页面：把每次改动整理成一句话，方便回看' },
       { type: 'feature', text: '新增数据完整性校验脚本，发版前可一键检查排班数据是否自相矛盾' },
       { type: 'improve', text: '启动时自动检查 Redis 与默认密码，有问题直接在日志里告警' },

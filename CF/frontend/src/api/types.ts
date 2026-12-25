@@ -33,7 +33,6 @@ export interface CharacterView {
   playerNickname: string;
   job: string;
   power: number;
-  mainChar: boolean;
   note?: string | null;
   sortOrder: number;
 }
@@ -111,8 +110,6 @@ export interface MemberView {
   note?: string | null;
   /** 角色备注：悬停角色时显示 */
   characterNote?: string | null;
-  /** 是否主号 */
-  mainChar?: boolean;
 }
 
 export interface RunView {

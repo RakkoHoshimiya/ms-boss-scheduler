@@ -274,21 +274,21 @@ export const api = {
     request<PlayerView>(`/players/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deletePlayer: (id: number) => request<void>(`/players/${id}`, { method: 'DELETE' }),
 
-  createCharacter: (body: { playerId: number; job: string; power: number; mainChar?: boolean; note?: string }) =>
+  createCharacter: (body: { playerId: number; job: string; power: number; note?: string }) =>
     request<CharacterView>('/characters', { method: 'POST', body: JSON.stringify(body) }),
   updateCharacter: (
     id: number,
-    body: { playerId: number; job: string; power: number; mainChar?: boolean; note?: string; sortOrder?: number },
+    body: { playerId: number; job: string; power: number; note?: string; sortOrder?: number },
   ) => request<CharacterView>(`/characters/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteCharacter: (id: number) => request<void>(`/characters/${id}`, { method: 'DELETE' }),
 
   // 我的角色（本人维护，服务端校验归属）
   myCharacters: () => request<CharacterView[]>('/me/characters'),
-  createMyCharacter: (body: { job: string; power: number; mainChar?: boolean; note?: string }) =>
+  createMyCharacter: (body: { job: string; power: number; note?: string }) =>
     request<CharacterView>('/me/characters', { method: 'POST', body: JSON.stringify(body) }),
   updateMyCharacter: (
     id: number,
-    body: { job: string; power: number; mainChar?: boolean; note?: string },
+    body: { job: string; power: number; note?: string },
   ) => request<CharacterView>(`/me/characters/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   deleteMyCharacter: (id: number) => request<void>(`/me/characters/${id}`, { method: 'DELETE' }),
 

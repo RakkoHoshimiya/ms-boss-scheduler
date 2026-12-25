@@ -168,10 +168,12 @@ export async function updateCharacter(env: Env, id: number, body: Record<string,
   if (!Number.isFinite(power) || power < 0) throw badRequest('战力不能为负数');
   await ensureJobUnique(env, playerId, player.display_name, job, id);
   const sortOrder = body.sortOrder == null ? Number(character.sort_order) : Number(body.sortOrder);
+  // 主号标记已从界面移除；旧客户端仍可传 mainChar，不传时保留原值，避免一次普通编辑清掉历史数据。
+  const mainChar = body.mainChar === undefined ? Number(character.main_char) : body.mainChar ? 1 : 0;
   await env.DB.prepare(
     `UPDATE character SET job = ?, power = ?, main_char = ?, note = ?, sort_order = ?, player_id = ?, updated_at = ?
       WHERE id = ?`,
-  ).bind(job, power, body.mainChar ? 1 : 0, body.note == null ? null : String(body.note), sortOrder, playerId, nowIso(), id).run();
+  ).bind(job, power, mainChar, body.note == null ? null : String(body.note), sortOrder, playerId, nowIso(), id).run();
   const row = await characterById(env, id);
   return characterView(row!);
 }
@@ -230,9 +232,11 @@ export async function updateMyCharacter(env: Env, user: AuthUser, id: number, bo
   const power = Number(body.power);
   if (!Number.isFinite(power) || power < 0) throw badRequest('战力不能为负数');
   await ensureJobUnique(env, user.playerId, player.display_name, job, id);
+  // 主号标记已从界面移除；旧客户端仍可传 mainChar，不传时保留原值。
+  const mainChar = body.mainChar === undefined ? Number(character.main_char) : body.mainChar ? 1 : 0;
   await env.DB.prepare(
     'UPDATE character SET job = ?, power = ?, main_char = ?, note = ?, updated_at = ? WHERE id = ?',
-  ).bind(job, power, body.mainChar ? 1 : 0, body.note == null ? null : String(body.note), nowIso(), id).run();
+  ).bind(job, power, mainChar, body.note == null ? null : String(body.note), nowIso(), id).run();
   const row = await characterById(env, id);
   return characterView(row!);
 }

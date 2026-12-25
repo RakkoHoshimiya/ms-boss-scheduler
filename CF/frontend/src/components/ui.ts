@@ -78,19 +78,15 @@ export function formatPowerTotal(power: number): string {
   return `${power}M`;
 }
 
-/** 角色悬停提示：把角色备注、主号等信息汇总成一段文字。 */
+/** 角色悬停提示：把角色备注等信息汇总成一段文字。 */
 export function memberTooltip(member: {
   playerNickname: string;
   job: string;
   power: number;
   characterNote?: string | null;
-  mainChar?: boolean;
   status?: string;
 }): string {
   const lines = [`${member.playerNickname} · ${member.job} · ${member.power}M`];
-  if (member.mainChar) {
-    lines.push('主号');
-  }
   if (member.characterNote && member.characterNote.trim()) {
     lines.push(`备注：${member.characterNote.trim()}`);
   }

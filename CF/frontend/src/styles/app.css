@@ -1929,14 +1929,6 @@ code.qq {
   color: var(--text-dim, #8b9ab5);
 }
 
-/* 主号标记（角色悬停提示里也会写明） */
-.tag.main-tag {
-  color: #ffd479;
-  border-color: #6b5a2b;
-  font-size: 11.5px;
-  padding: 1px 7px;
-}
-
 /* ============ boss排班：车次卡片底部（统计一行 + 按钮固定一行） ============ */
 .tile-foot {
   flex-wrap: nowrap;

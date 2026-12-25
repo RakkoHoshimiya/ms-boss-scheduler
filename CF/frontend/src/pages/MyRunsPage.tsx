@@ -310,7 +310,6 @@ export default function MyRunsPage() {
                           <li key={member.id} title={memberTooltip(member)}>
                             <span className="nm">{member.playerNickname}</span>
                             <span className="jb">{member.job}</span>
-                            {member.mainChar ? <span className="tag main-tag">主号</span> : null}
                             <span className="pw">{member.power}M</span>
                           </li>
                         ))}

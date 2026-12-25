@@ -150,7 +150,6 @@ export default function PlayersPage() {
                           title={canEdit ? '点击编辑这个角色' : undefined}
                         >
                           <span className="job">
-                            {character.mainChar ? '主号 ' : ''}
                             {character.job}
                           </span>
                           <span className="power">{character.power}M</span>
@@ -318,7 +317,6 @@ function CharacterFormModal({
   const { notify } = useToast();
   const [job, setJob] = useState(initial?.job ?? '');
   const [power, setPower] = useState<string>(initial ? String(initial.power) : '');
-  const [mainChar, setMainChar] = useState(initial?.mainChar ?? false);
   const [note, setNote] = useState(initial?.note ?? '');
   const [busy, setBusy] = useState(false);
 
@@ -330,7 +328,6 @@ function CharacterFormModal({
         playerId: player.id,
         job: job.trim(),
         power: Number(power) || 0,
-        mainChar,
         note,
       };
       if (initial) {
@@ -404,15 +401,6 @@ function CharacterFormModal({
         <label className="field">
           <span>备注（可选）</span>
           <input type="text" value={note ?? ''} onChange={(e) => setNote(e.target.value)} />
-        </label>
-        <label className="field" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <input
-            type="checkbox"
-            checked={mainChar}
-            onChange={(e) => setMainChar(e.target.checked)}
-            style={{ width: 'auto' }}
-          />
-          <span style={{ margin: 0 }}>标记为主号</span>
         </label>
       </form>
     </Modal>
